@@ -2,6 +2,7 @@ import React from 'react';
 import type { TurnChangedFile } from '../../lib/turns/types';
 import { cn } from '@/lib/utils';
 import { useChatSessionSelection } from '../../chatColumnSession';
+import { TurnActions, turnActionClass } from '../turnActions';
 import { useOpenTurnDiff } from '../useOpenTurnDiff';
 import { Icon } from '@/components/icon/Icon';
 import { HoverTooltip } from '@/components/ui/row-tooltip';
@@ -69,6 +70,9 @@ const InteractiveTurnChangedFilePills = React.memo(({ files, turnId }: { files: 
     const effectiveDirectory = useEffectiveDirectory();
     const { sessionId } = useChatSessionSelection();
     const openFileTurnDiff = useOpenTurnDiff();
+    const review = React.useContext(TurnActions);
+    const { t } = useI18n();
+    const first = files.find(file => file.inTurnDiff !== false);
 
     const openTurnDiff = React.useCallback((file: string) => {
         openFileTurnDiff({ directory: effectiveDirectory ?? null, file, sessionId, turnId });
@@ -83,6 +87,11 @@ const InteractiveTurnChangedFilePills = React.memo(({ files, turnId }: { files: 
             ) : (
                 <TurnChangedFilePillButton key={file.file} file={file} onOpen={openTurnDiff} />
             ))}
+            {review && first && <>
+                <button type="button" className={turnActionClass} onClick={() => openTurnDiff(first.file)}>{t('diffView.actions.reviewAria')}</button>
+                <button type="button" className={turnActionClass} onClick={() => review({ action: 'revert', turnId })}>{t('gitView.turn.revert')}</button>
+                <button type="button" className={turnActionClass} onClick={() => review({ action: 'commit', turnId })}>{t('gitView.turn.commit')}</button>
+            </>}
         </>
     );
 });

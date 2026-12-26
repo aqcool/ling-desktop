@@ -2,6 +2,7 @@ import { getFileTypeIconHref } from '@/lib/fileTypeIcons';
 import { hasTextSelectionInside } from '@/lib/textSelection';
 import { cn } from '@/lib/utils';
 import type { TurnChangedFile, TurnGroupingContext } from '../../../lib/turns/types';
+import { turnActionClass } from '../../../message/turnActions';
 import { TURN_ACTION_GROUP_CLASS } from '../../../message/body/AssistantTurnFooter';
 import { MESSAGE_FOOTER_CONTAINER_STYLE } from '../../../message/body/messageBodyStyles';
 import {
@@ -122,6 +123,23 @@ export function createNativeAssistantFooter(touchActions: boolean) {
         } else {
             overflow.remove();
         }
+        const review = context.assistant?.reviewTurn;
+        const first = files.find(file => file.inTurnDiff !== false);
+        if (review && first && (latest || turnId)) {
+            const { t } = context.i18n;
+            const add = (label: string, run: () => void) => {
+                const button = el('button', turnActionClass, { type: 'button' });
+                button.textContent = label;
+                button.onclick = event => {
+                    event.stopPropagation();
+                    run();
+                };
+                nodes.push(button);
+            };
+            add(t('diffView.actions.reviewAria'), () => open(first.file));
+            add(t('gitView.turn.revert'), () => review({ action: 'revert', turnId: latest ? undefined : turnId }));
+            add(t('gitView.turn.commit'), () => review({ action: 'commit', turnId: latest ? undefined : turnId }));
+        }
         patchChildren(changed, nodes);
     }
 
@@ -133,7 +151,7 @@ export function createNativeAssistantFooter(touchActions: boolean) {
             const nextTurnId = turn?.snapshotTurnId;
             const newPresentation = context?.i18n !== nextContext.i18n
                 || context?.assistant?.theme?.metadata.variant !== nextContext.assistant?.theme?.metadata.variant;
-            const needsPaint = newPresentation || files !== nextFiles || latest !== nextLatest || turnId !== nextTurnId;
+            const needsPaint = newPresentation || context?.assistant?.reviewTurn !== nextContext.assistant?.reviewTurn || files !== nextFiles || latest !== nextLatest || turnId !== nextTurnId;
             context = nextContext;
             files = nextFiles;
             latest = nextLatest;

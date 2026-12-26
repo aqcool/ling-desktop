@@ -1078,6 +1078,12 @@ of the page; the file is never moved, so the note has no action.
 
 ## The project page
 
+The General tab stores reply language, package manager, development command
+and instructions locally by runtime and normalized project directory.
+The composer resolves the project of the outgoing request and appends these
+preferences once as synthetic context, including when sending queued messages.
+Blank fields contribute nothing. The development command is reference text.
+
 `projects/ProjectSettingsPanel.tsx` is one project's page, shown by Settings →
 Projects (`frame="page"`) and by the sidebar's project edit dialog
 (`frame="dialog"`). The header holds the icon, colour and name: the icon opens a

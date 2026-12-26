@@ -4,7 +4,7 @@ import { toast } from '@/components/ui';
 import { useGalleryJob } from '@/hooks/useGalleryJob';
 import { useWindowBlur } from '@/hooks/useWindowBlur';
 import { useI18n } from '@/lib/i18n';
-import { emptyHistory, history, placeText, shortcuts, tools, type Mark, type Tool } from './imageAnnotation';
+import { emptyHistory, history, placeText, putMark, shortcuts, tools, type Mark, type Tool } from './imageAnnotation';
 import { useAnnotationDelivery } from './imageAnnotationDelivery';
 import { exportAnnotation } from './imageAnnotationExport';
 import { inks, weights } from './imageAnnotationPalette';
@@ -94,7 +94,7 @@ export function useImageAnnotation(filename: string, closeViewer: () => void, in
         setActive(!active);
     };
     const save = (mark: Mark) => {
-        dispatch(marks.some(m => m.id === mark.id) ? marks.map(m => m.id === mark.id ? mark : m) : [...marks, mark]);
+        dispatch(putMark(marks, mark));
     };
     const commitText = () => {
         if (!editing || !input.current) return false;
@@ -166,7 +166,7 @@ export function useImageAnnotation(filename: string, closeViewer: () => void, in
         if (job.current) return;
         const written = editing && flushSync(commitText);
         if (!dirty && !written) return;
-        const deliver = delivery.capture();
+        const deliver = delivery.capture(items[index]);
         if (!deliver) {
             toast.error(t('chat.imageViewer.annotation.unavailable'));
             return;
@@ -178,7 +178,7 @@ export function useImageAnnotation(filename: string, closeViewer: () => void, in
             const group = layer.current;
             const image = group?.ownerSVGElement?.parentElement?.querySelector('img');
             if (!group || !image) throw new Error('Missing image');
-            const file = await exportAnnotation(image, group, filename, controller.signal);
+            const file = await exportAnnotation(image, group, filename, controller.signal, marks.find(mark => mark.kind === 'crop'));
             if (!await deliver(file, controller.signal)) throw new Error('Attachment declined');
             if (controller.signal.aborted) return;
             toast.success(t('chat.imageViewer.annotation.attached'));
@@ -194,6 +194,7 @@ export function useImageAnnotation(filename: string, closeViewer: () => void, in
         }
     };
     return {
+        replace: Boolean(items[index]?.attachmentDraftKey),
         finalFocus, active, toggle, tool, choose, ink, weight, style, palette, setPalette, marks, dirty, selected, select, editing, edit, cancelText,
         input, draftText, setDraftText, commitText, layer, sequence, cancelStroke, space, save, remove, travel, canUndo: !!state.past.length, canRedo: !!state.future.length,
         guard, pending, keep: () => setPending(null), busy, attach, escape, keyDown, requestClose,

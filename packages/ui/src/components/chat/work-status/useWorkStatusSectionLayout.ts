@@ -4,6 +4,7 @@ import { useUIStore } from '@/stores/useUIStore';
 import {
   areAllWorkStatusSectionsHidden,
   resolveWorkStatusSectionOrder,
+  workStatusDisplayOrder,
   type WorkStatusPanelSectionId,
 } from './sections';
 import { useUnavailableWorkStatusSections } from './useUnavailableWorkStatusSections';
@@ -26,12 +27,13 @@ export type WorkStatusSectionLayout = {
 
 export const useWorkStatusSectionLayout = (): WorkStatusSectionLayout => {
   const { hidden } = useWorkStatusHiddenSections();
+  const explicitOrder = useUIStore((state) => state.workStatusSectionOrderExplicit);
   const storedOrder = useUIStore((state) => state.workStatusSectionOrder);
   const extensionSections = useWorkStatusExtensionSections();
   const unavailableSections = useUnavailableWorkStatusSections();
   const sectionOrder = React.useMemo(
-    () => resolveWorkStatusSectionOrder(storedOrder, extensionSections.ids, unavailableSections),
-    [extensionSections.ids, storedOrder, unavailableSections],
+    () => resolveWorkStatusSectionOrder(workStatusDisplayOrder(storedOrder, explicitOrder), extensionSections.ids, unavailableSections),
+    [explicitOrder, extensionSections.ids, storedOrder, unavailableSections],
   );
   return {
     extensionSections,

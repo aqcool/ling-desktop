@@ -591,7 +591,7 @@ const getGitIndexMutationQueueKey = (directory: string) => {
   return path.resolve(normalized);
 };
 
-const withGitIndexMutationQueue = async <Result>(directory: string, task: () => Promise<Result>) => {
+export const withGitIndexMutationQueue = async <Result>(directory: string, task: () => Promise<Result>) => {
   let key = getGitIndexMutationQueueKey(directory);
   try {
     const directoryPath = normalizeDirectoryPath(directory);

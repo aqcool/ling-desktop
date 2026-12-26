@@ -7,6 +7,7 @@ const dom = installDom();
 const { createRoot } = await import('react-dom/client');
 const { I18nProvider } = await import('@/lib/i18n');
 const { closeAllBackLayers, closeTopmostBackLayer } = await import('@/lib/mobileBackLayers');
+const { getChatDraftIdentityKey } = await import('@/lib/chatDraftPersistence');
 const { useInputStore } = await import('@/sync/input-store');
 const { default: ToolOutputDialog } = await import('./ToolOutputDialog');
 
@@ -32,16 +33,16 @@ const button = (text: string) => {
 };
 const click = (element: HTMLElement) => act(async () => { element.click(); });
 
-function Viewer({ phone, url }: { phone: boolean; url: string }) {
+function Viewer({ phone, url, source }: { phone: boolean; url: string; source?: string }) {
     const [open, setOpen] = React.useState(true);
-    const image = React.useMemo(() => ({ url, filename: 'shot.png' }), [url]);
+    const image = React.useMemo(() => ({ url, filename: 'shot.png', attachmentDraftKey: source }), [url, source]);
     const change = (next: boolean) => { closes += 1; setOpen(next); };
     return <I18nProvider><ToolOutputDialog popup={{ open, title: 'shot.png', content: '', image }} onOpenChange={change} isMobile={phone} /></I18nProvider>;
 }
 
-const show = async (phone: boolean, url = badge) => {
+const show = async (phone: boolean, url = badge, source?: string) => {
     dom.window.happyDOM.setViewport({ width: phone ? 390 : 1280, height: 844 });
-    await act(async () => { root.render(<Viewer phone={phone} url={url} />); });
+    await act(async () => { root.render(<Viewer phone={phone} url={url} source={source} />); });
     const picture = find<HTMLImageElement>('[data-image-frame] img');
     Object.defineProperties(picture, { naturalWidth: { configurable: true, value: 320 }, naturalHeight: { configurable: true, value: 240 } });
     await act(async () => { picture.dispatchEvent(new Event('load')); });
@@ -144,6 +145,21 @@ const startAttach = async () => {
 const finishRead = () => act(async () => {
     reads[0]?.();
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+});
+
+test('editing a draft image replaces its bytes without adding a citation or retaining the original file path', async () => {
+    const file = new File(['original'], 'shot.png', { type: 'image/png' });
+    input.setAttachedFiles([{ id: 'image', filename: file.name, file, size: file.size, source: 'local', agentPath: '/source.png', mimeType: file.type, dataUrl: badge }], draft);
+    await show(false, badge, getChatDraftIdentityKey(draft));
+    await click(find('[data-image-annotator-toggle]'));
+    await draw();
+    await click(button('Replace attachment'));
+    await finishRead();
+    const files = useInputStore.getState().getAttachedFiles(draft);
+    expect(files.map(entry => entry.filename)).toEqual(['shot.png']);
+    expect(files[0]?.file).not.toBe(file);
+    expect(files[0]?.agentPath).toBeUndefined();
+    expect(useInputStore.getState().pendingInputText).toBeNull();
 });
 
 test('turning into the phone layout while the copy attaches still adds it once', async () => {

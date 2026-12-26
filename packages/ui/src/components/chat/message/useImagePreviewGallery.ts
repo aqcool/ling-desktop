@@ -42,7 +42,7 @@ const galleryItemsOf = (image: PopupImage): GalleryItem[] => {
         ? image.gallery.filter((item): item is GalleryItem => Boolean(item?.url))
         : [];
     if (listed.length > 0) return listed;
-    return [{ url: image.url, blob: image.blob, mimeType: image.mimeType, filename: image.filename, size: image.size, load: image.load }];
+    return [image];
 };
 
 const openedIndexOf = (image: PopupImage, items: readonly GalleryItem[]): number => {

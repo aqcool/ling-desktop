@@ -125,6 +125,12 @@ operation contracts belong to the runtime APIs and source-control modules.
 
 ### Unified Git and Changes surface
 
+The desktop and web chat footers open a turn review only on request. The
+Git panel offers the same action in the turn scope. The user can edit the
+generated subject, select text hunks, or confirm a revert. The optional
+`applyGitTurn` capability requires its own endpoint. An older server must
+never turn the request into a regular commit of the current index.
+
 - A refresh hint gives each hinted path, or every entry for a pathless hint, a
   new content revision (`useWorkingDiffFreshness`). Clearing the shared cache
   alone leaves an open entry on its own patch when status line counts match.

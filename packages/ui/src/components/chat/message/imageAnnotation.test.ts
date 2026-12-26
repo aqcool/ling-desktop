@@ -1,7 +1,20 @@
 import { expect, test } from 'bun:test';
-import { arrowHead, bounds, emptyHistory, enoughExtent, history, penPath, placeText, textPlacement, transformMark, type Mark } from './imageAnnotation';
+import { annotationRegion, putMark, arrowHead, bounds, emptyHistory, enoughExtent, history, penPath, placeText, textPlacement, transformMark, type Mark } from './imageAnnotation';
 
 const box: Mark = { id: 1, kind: 'rectangle', points: [{ x: 50, y: 40 }, { x: 10, y: 20 }], width: 4, color: 'red' };
+
+test('crop is bounded to the source and replacing it keeps the mosaic and can be undone', () => {
+    const size = { width: 40, height: 33 };
+    expect(annotationRegion(box.points, size)).toEqual({ x: 10, y: 20, width: 30, height: 13 });
+    expect(annotationRegion([{ x: -10, y: -2 }, { x: -5, y: 10 }], size)).toBeNull();
+    const first: Mark = { ...box, kind: 'crop' };
+    const mosaic: Mark = { ...box, kind: 'mosaic', id: 2, pixels: 'data:image/png;base64,YWJj' };
+    const state = history(emptyHistory, [first, mosaic]);
+    const next = { ...first, id: 3 };
+    const updated = history(state, putMark(state.marks, next));
+    expect(updated.marks).toEqual([mosaic, next]);
+    expect(history(updated, 'undo').marks).toEqual([first, mosaic]);
+});
 
 test('a reverse drag resizes around the opposite corner and undo preserves the old geometry', () => {
     const resized = transformMark(box, box.points[1], { x: 0, y: 0 }, 0);

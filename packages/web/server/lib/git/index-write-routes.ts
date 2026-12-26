@@ -2,7 +2,7 @@ import { runAsUserAction } from '../environment/refresh-scope.js';
 import { isPlainObject, isString } from '../shared/guards.js';
 import type { Application } from '../shared/http-contracts.js';
 
-type IndexWrites = Pick<typeof import('./index.js'), 'revertFile' | 'commit'>;
+type IndexWrites = Pick<typeof import('./index.js'), 'revertFile' | 'commit' | 'applyTurn' | 'turnRequest'>;
 
 export const registerGitIndexWriteRoutes = (app: Application, getGitLibraries: () => Promise<IndexWrites>) => {
   const running = new Map<string, Set<Promise<unknown>>>();
@@ -41,6 +41,20 @@ export const registerGitIndexWriteRoutes = (app: Application, getGitLibraries: (
       res.status(500).json({ error: (error instanceof Error && error.message) || 'Failed to revert git file' });
     }
   });
+
+  app.post('/api/git/turn', (req, res) => runAsUserAction(async () => {
+    const { directory } = req.query;
+    if (!isString(directory) || !directory.trim()) return res.status(400).json({ error: 'directory parameter is required' });
+    try {
+      const result = await track(directory, async () => {
+        const { applyTurn, turnRequest } = await getGitLibraries();
+        return applyTurn(directory, turnRequest.parse(req.body));
+      });
+      res.json(result);
+    } catch (error) {
+      res.status(409).json({ error: error instanceof Error ? error.message : 'Turn changes unavailable' });
+    }
+  }));
 
   app.post('/api/git/commit', (req, res) => runAsUserAction(async () => {
     try {

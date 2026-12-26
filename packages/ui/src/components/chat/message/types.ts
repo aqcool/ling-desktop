@@ -8,6 +8,7 @@ export interface AgentMentionInfo {
 }
 
 export type PopupImageSource = {
+    attachmentDraftKey?: string;
     url: string;
     blob?: Blob;
     mimeType?: string;

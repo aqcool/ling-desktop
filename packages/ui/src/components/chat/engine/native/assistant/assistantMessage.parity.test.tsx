@@ -12,6 +12,7 @@ import type { SessionNotice } from '@/lib/opencode/session-notices';
 import { gitlabLikeDescriptor } from '@/lib/source-control/providers/descriptor.fixture';
 import { useSourceControlProviderRegistry } from '@/lib/source-control/providers/registry';
 import { delay } from '@/lib/timing/delay';
+import { TurnActions, type TurnAction } from '../../../message/turnActions';
 import type { ChatSurfaceMode } from '../../../chatSurfaceContextValue';
 import type { TurnGroupingContext } from '../../../lib/turns/types';
 import type { NativeView } from '../types';
@@ -194,7 +195,7 @@ function NativeFixture({ value, hub, directory }: { value: AssistantMessageInput
     return <div data-native="" ref={ref}><IslandHost hub={hub} /></div>;
 }
 
-async function draw(value: AssistantMessageInput, surface: ChatSurfaceMode = 'default', hub = new createIslandHub(), directory?: string) {
+async function draw(value: AssistantMessageInput, surface: ChatSurfaceMode = 'default', hub = new createIslandHub(), directory?: string, review: ((request: TurnAction) => void) | null = null) {
     await act(async () => {
         root.render(
             <RuntimeAPIContext.Provider value={getRegisteredRuntimeAPIs() ?? runtime}>
@@ -202,14 +203,14 @@ async function draw(value: AssistantMessageInput, surface: ChatSurfaceMode = 'de
                     <ThemeSystemContext.Provider value={themeContext}>
                         <I18nProvider>
                             <ChatColumnSessionContext.Provider value={{ sessionId, directory: directory ?? null }}>
-                                <ChatSurfaceContext.Provider value={surface}>
+                                <TurnActions.Provider value={review}><ChatSurfaceContext.Provider value={surface}>
                                     <div data-react="">
                                         <MessageSliceContext.Provider value={value.slice ?? null}>
                                             <ChatMessage {...value} />
                                         </MessageSliceContext.Provider>
                                     </div>
                                     <NativeFixture value={value} hub={hub} directory={directory} />
-                                </ChatSurfaceContext.Provider>
+                                </ChatSurfaceContext.Provider></TurnActions.Provider>
                             </ChatColumnSessionContext.Provider>
                         </I18nProvider>
                     </ThemeSystemContext.Provider>
@@ -342,6 +343,20 @@ test('expanded changed files keep their order and the toggle keeps focus across 
         expect(paths()).toEqual(changedFiles.slice(0, 4).map(({ file }) => file));
     } finally {
         await act(async () => useI18nStore.getState().setLocale(previousLocale));
+    }
+});
+
+test('finished turn actions target the chosen snapshot in both renderers', async () => {
+    const requests: TurnAction[] = [];
+    const value = { ...assistant(), turnGroupingContext: { ...turn, isLatestTurn: false, changedFiles: [{ file: 'src/a.ts' }] } };
+    const { native, react } = await draw(value, 'default', undefined, '/project', request => requests.push(request));
+    for (const row of [native, react]) {
+        for (const label of ['Revert turn changes', 'Commit turn changes']) {
+            const button = Array.from(row.querySelectorAll('button')).find(item => item.textContent === label);
+            if (!button) throw new Error(label);
+            await act(async () => button.click());
+        }
+        expect(requests.splice(0)).toEqual([{ action: 'revert', turnId: 'prompt' }, { action: 'commit', turnId: 'prompt' }]);
     }
 });
 

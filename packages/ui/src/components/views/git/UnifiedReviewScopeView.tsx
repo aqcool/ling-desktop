@@ -1,4 +1,5 @@
 import React from 'react';
+import { TurnCommitDialog } from './TurnCommitDialog';
 import { ContextPanelHeaderToolbar } from '@/components/layout/contextPanelHeaderSlot';
 import { ChangeRequestReviewContext } from '@/components/review/useChangeRequestReview';
 import { ReviewSubmitButton } from '@/components/review/ReviewSubmitButton';
@@ -701,6 +702,7 @@ export const UnifiedReviewScopeView: React.FC<UnifiedReviewScopeViewProps> = ({
               onScopeChange(scope);
             }}
           />
+          {activeDiffScope === 'turn' && rootDirectory && turnDiffSettled && git.applyGitTurn && <TurnCommitDialog key={scopeContext + turnSessionId + turnId} directory={rootDirectory} diffs={lastTurnDiffs} />}
           {activeDiffScope === 'branch' ? (
             <BranchComparisonSelector
               key={JSON.stringify([effectiveDirectory, currentBranch])}

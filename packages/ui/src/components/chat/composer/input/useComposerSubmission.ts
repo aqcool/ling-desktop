@@ -1,6 +1,7 @@
 import { ReplacementCommittedError } from '@/sync/send-failure-classification';
 import { setPromptEdit } from '@/sync/prompt-replay';
 import React from 'react';
+import { projectAINote } from '@/lib/settings/projectAI';
 import { isChatActionUnavailable } from '@/components/connection/connectionRecovery';
 import type { useI18n } from '@/lib/i18n';
 import type { useComposerSessionScope } from './useComposerSessionScope';
@@ -560,9 +561,8 @@ export function useComposerSubmission({
 
         let primaryText = outgoing.primaryText;
         const { primaryAttachments, additionalParts, agentMentionName, skillNames } = outgoing;
-
         if (outgoing.isEmpty) return;
-
+        if (!isBtwActive && inputMode !== 'shell') additionalParts.push(...projectAINote(magicPromptDirectory, submitRuntimeKey));
         const actionsNote = isBtwActive ? null : planRunningActionsNote(currentSessionId ?? null, collectRunningActions(projectActionsRef.current));
         if (actionsNote?.text) additionalParts.push({ text: actionsNote.text, synthetic: true });
 

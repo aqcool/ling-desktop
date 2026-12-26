@@ -6,6 +6,7 @@ import { useNestedGitDirectory } from '@/hooks/useNestedGitDirectory';
 import { useWorktreeBootstrapPending } from '@/hooks/useWorktreeBootstrapPending';
 import { runBackgroundNetworkTask } from '@/lib/background-network';
 import { useFreshestSourceControlVisualSummaryForBranch } from '@/stores/useGitHubPrStatusStore';
+import type { Message } from '@/lib/opencode/model';
 import { useSessionMessagesSelector } from '@/sync/sync-context';
 import { useContextWindowLimits } from '@/hooks/useContextWindowLimits';
 import { useUIStore } from '@/stores/useUIStore';
@@ -56,6 +57,15 @@ type Props = {
   showRepository: boolean;
   children: (sections: { session: React.ReactNode; repository: React.ReactNode }) => React.ReactNode;
 };
+
+function lastModel(messages: readonly Message[]) {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    const model = message.role === 'assistant' ? message.modelID : message.role === 'model-switched' ? message.model.id : null;
+    if (model) return model;
+  }
+  return null;
+}
 
 const formatPercent = (percent: number): string => `${Math.min(percent, 999).toFixed(1)}%`;
 const UNKNOWN_PERCENT = '\u2014';
@@ -145,18 +155,19 @@ export const WorkStatusPrimaryGroup: React.FC<Props> = ({ sessionId, directory, 
   const { context: contextLimit } = useContextWindowLimits(sessionId, directory ?? undefined);
 
   const selectContextMetrics = React.useCallback(
-    (messages: Parameters<typeof computeContextUsage>[0]) => ({
+    (messages: Message[]) => ({
+      model: lastModel(messages),
       contextUsage: computeContextUsage(messages, contextLimit),
       lastReplyCacheHit: computeLastReplyCacheHit(messages),
     }),
     [contextLimit],
   );
-  const { contextUsage, lastReplyCacheHit } = useSessionMessagesSelector(
+  const { contextUsage, lastReplyCacheHit, model } = useSessionMessagesSelector(
     showSession ? (sessionId ?? '') : '',
     directory ?? undefined,
     selectContextMetrics,
     (prev, next) => {
-      if (prev.lastReplyCacheHit !== next.lastReplyCacheHit) return false;
+      if (prev.model !== next.model || prev.lastReplyCacheHit !== next.lastReplyCacheHit) return false;
       const a = prev.contextUsage;
       const b = next.contextUsage;
       if (a === b) return true;
@@ -240,14 +251,14 @@ export const WorkStatusPrimaryGroup: React.FC<Props> = ({ sessionId, directory, 
     ? sessionCostLevel(cost, { warn: costSettings.sessionCostWarnThreshold, critical: costSettings.sessionCostCriticalThreshold })
     : null;
   const showCostBreakdown = cost !== null && subagentCount > 0 && subagentCost > 0;
-  const hasSession = showSession && (contextUsage !== null || cost !== null || Boolean(goalRow));
-  const hasRepository = showRepository && Boolean(spaceName || machineName || branch || changed || prSummary || attentionLabel);
+  const hasSession = showSession && (model !== null || contextUsage !== null || cost !== null || Boolean(goalRow));
+  const hasRepository = showRepository && Boolean(projectLabel || spaceName || machineName || branch || changed || prSummary || attentionLabel);
 
   useReportWorkStatusPresence('session-repository', hasSession || hasRepository);
 
   return children({
       session: hasSession ? (
-        <WorkStatusSection title={t('chat.workStatus.section.session')} icon="chat-4">
+        <WorkStatusSection title={t('chat.workStatus.section.session')} icon="chat-4" subject={model ? <bdi title={model}>{model}</bdi> : null}>
           {contextUsage !== null ? (
             <>
               <WorkStatusRow

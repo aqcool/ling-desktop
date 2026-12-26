@@ -6,6 +6,8 @@ import type { Action } from 'sonner';
 import { OpenCode } from '@opencode/client';
 import { installHookTestDom } from '@/components/session/sidebar/test-utils/testDom';
 import { useConnectionRecoveryStore } from '@/components/connection/connectionRecovery';
+import { useProjectsStore } from '@/stores/useProjectsStore';
+import { projectAIKey, saveProjectAI } from '@/lib/settings/projectAI';
 import { I18nProvider } from '@/lib/i18n';
 import { opencodeClient } from '@/lib/opencode/client';
 import type { PermissionRequest, Session } from '@/lib/opencode/model';
@@ -70,6 +72,7 @@ type SentCall = {
     delivery?: 'steer';
     sessionId?: string;
     files?: string[];
+    preferences?: string[];
 };
 
 let submission: ReturnType<typeof useComposerSubmission>;
@@ -154,6 +157,8 @@ function Probe({
                 if (attachments && attachments.length > 0) {
                     sent.files = attachments.map((file) => file.filename);
                 }
+                const preferences = _additionalParts?.filter(part => part.synthetic && part.text.startsWith('Project preferences')).map(part => part.text);
+                if (preferences?.length) sent.preferences = preferences;
                 sentCalls.push(sent);
             },
         },
@@ -322,6 +327,24 @@ afterEach(() => {
     replySpy.mockRestore();
     useSpacesStore.getState().resetForRuntimeSwitch();
     dom.restore();
+});
+
+test('the composer sends project preferences once as hidden context and keeps the prompt intact', async () => {
+    const projects = useProjectsStore.getState().projects;
+    const key = projectAIKey(getRuntimeKey(), DIR);
+    try {
+        useProjectsStore.setState({ projects: [{ id: 'project', path: DIR }] });
+        saveProjectAI(key, { language: 'Chinese', dev: 'bun dev', manager: 'bun', instructions: 'No new packages' });
+        childStores.ensureChild(DIR, { bootstrap: false }).setState({ session: [makeSession(PARENT_ID)] });
+        renderProbe({ text: 'Hello', sessionPhase: 'idle' });
+        await act(async () => { await submission.handleSubmit(); });
+        expect(sentCalls[0]?.content).toBe('Hello');
+        expect(sentCalls[0]?.preferences).toHaveLength(1);
+        expect(sentCalls[0]?.preferences?.[0]).toContain('No new packages');
+    } finally {
+        saveProjectAI(key, { language: '', dev: '', manager: '', instructions: '' });
+        useProjectsStore.setState({ projects });
+    }
 });
 
 test('editing sends only the replacement, then releases the composer for the next draft', async () => {

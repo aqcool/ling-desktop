@@ -159,7 +159,7 @@ describe('the Open decisions section', () => {
     await act(async () => { if (request) settleMessageFocus(request); });
   });
 
-  test('says no open decisions only once every source is known', async () => {
+  test('hides empty decisions only once every source is known', async () => {
     laterPages = () => new Promise<Response>(() => undefined);
     await render();
     expect(text()).toContain('Open pages are loading');
@@ -169,7 +169,7 @@ describe('the Open decisions section', () => {
     expect(text()).toContain('Could not read the open pages');
     expect(text()).not.toContain('No open decisions');
     await act(async () => { setLaterPagesHostRead('loaded'); });
-    expect(text()).toContain('No open decisions');
+    expect(text()).toBe('');
   });
 
   test('a failed open-pages read shows Retry; Retry reads again, the rows appear and the failure note goes', async () => {
@@ -307,7 +307,7 @@ describe('the Open decisions section', () => {
     await render(true);
     expect(commits.length).toBeGreaterThan(0);
     expect(commits.filter((seen) => seen.includes('Deploy now?'))).toEqual([]);
-    expect(text()).toContain('No open decisions');
+    expect(text()).toBe('');
   });
 
   test('switching session shows nothing of the previous session in any commit', async () => {
@@ -319,7 +319,7 @@ describe('the Open decisions section', () => {
     await render(true, 'ses_2');
     expect(commits.length).toBeGreaterThan(0);
     expect(commits.filter((seen) => seen.includes('Deploy now?'))).toEqual([]);
-    expect(text()).toContain('No open decisions');
+    expect(text()).toBe('');
   });
 
   test('an answering extension block waits for the local catalog, is unknown when it failed, and is listed once it loads', async () => {

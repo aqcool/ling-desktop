@@ -13,6 +13,7 @@ import { PauseClock } from '@/components/ui/pause-clock';
 import { useScrollShadow } from '@/components/ui/useScrollShadow';
 import { useMobileCommentComposerOwner } from './composer/comment/MobileCommentComposerContext';
 import { ChatQuoteHighlightLayer } from './message/ChatQuoteHighlightLayer';
+import { TurnActionProvider } from './TurnActionProvider';
 import { useChatSurfaceMode } from './useChatSurfaceMode';
 import { useDeviceInfo } from '@/lib/device';
 import { useI18n } from '@/lib/i18n';
@@ -479,7 +480,9 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                         />
                     ) : null}
                     <LivePartsVisible.Provider value={visible}>
-                        <PauseClock paused={!onScreen}>{sessionSurface}</PauseClock>
+                        <TurnActionProvider sessionId={currentSessionId} directory={effectiveSessionDirectory} enabled={!useCompactDraftLayout && !sessionIsWorking && !promptReadOnly}>
+                            <PauseClock paused={!onScreen}>{sessionSurface}</PauseClock>
+                        </TurnActionProvider>
                     </LivePartsVisible.Provider>
                     {chatSearch.open && currentSessionId && messageSearchEnabled ? (
                         <div className="pointer-events-none absolute inset-e-3 top-2 z-20">

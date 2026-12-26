@@ -179,6 +179,11 @@ export function useComposerReferenceActions({
             : sanitizeAttachmentsForSend(attachedFiles);
         const files = attachments.map((file) => ({ filename: file.filename, mime: file.mimeType, url: file.dataUrl }));
         const opened = resolveAttachmentOpenTarget(findAttachmentPart(target.filename, files), files);
+        if (opened?.kind === 'popup' && opened.popup.image && chatDraftIdentityKey) {
+            const image = opened.popup.image;
+            image.attachmentDraftKey = chatDraftIdentityKey;
+            for (const item of image.gallery ?? []) item.attachmentDraftKey = chatDraftIdentityKey;
+        }
         if (opened) openAttachmentTarget(opened);
     };
 

@@ -1,4 +1,7 @@
 import React from 'react';
+import { getRuntimeKey } from '@/lib/runtime-switch';
+import { projectAIKey } from '@/lib/settings/projectAI';
+import { ProjectAIFields } from './ProjectAIFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui';
@@ -41,6 +44,7 @@ const ChatDefaultsSection: React.FC<{ form: ProjectIdentityFormState }> = ({ for
   });
 
   if (!form.project) return null;
+  const storageKey = projectAIKey(getRuntimeKey(), form.project.path);
 
   return (
     <SettingsSection
@@ -73,6 +77,7 @@ const ChatDefaultsSection: React.FC<{ form: ProjectIdentityFormState }> = ({ for
           onVariantChange={form.handleDefaultVariantChange}
         />
       </SettingsFieldRow>
+      <ProjectAIFields key={storageKey} storageKey={storageKey} />
     </SettingsSection>
   );
 };

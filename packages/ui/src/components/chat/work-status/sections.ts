@@ -92,6 +92,13 @@ export const sanitizeWorkStatusSectionOrder = (
   return moved;
 };
 
+export function workStatusDisplayOrder(stored: readonly string[], explicit: boolean) {
+  if (explicit) return stored;
+  const first: WorkStatusSectionId[] = ['repository', 'session', 'tasks', 'openDecisions', 'toolCalls', 'subagents'];
+  const promoted = new Set<string>(first);
+  return [...first, ...stored.filter(id => !promoted.has(id))];
+}
+
 export const resolveWorkStatusSectionOrder = (
   stored: readonly string[] | null | undefined,
   extensionIds: readonly ExtensionSectionId[],

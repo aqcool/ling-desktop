@@ -17,15 +17,12 @@ import {
 } from '@/components/ui/dialog';
 import {
   WORK_STATUS_SECTION_LABEL_KEYS,
-  areAllWorkStatusSectionsHidden,
   isExtensionSectionId,
   isWorkStatusSectionVisible,
-  resolveWorkStatusSectionOrder,
   type WorkStatusPanelSectionId,
 } from './sections';
-import { useUnavailableWorkStatusSections } from './useUnavailableWorkStatusSections';
-import { useWorkStatusExtensionSections, type WorkStatusExtensionSections } from './useWorkStatusExtensionSections';
-import { useWorkStatusHiddenSections } from './useWorkStatusSectionLayout';
+import type { WorkStatusExtensionSections } from './useWorkStatusExtensionSections';
+import { useWorkStatusHiddenSections, useWorkStatusSectionLayout } from './useWorkStatusSectionLayout';
 
 const useSectionLabel = (extensions: WorkStatusExtensionSections) => {
   const { t } = useI18n();
@@ -85,13 +82,8 @@ export const WorkStatusSectionsDialog: React.FC<{
   const { hidden, setSectionVisible, setHiddenSections } = useWorkStatusHiddenSections();
   const storedOrder = useUIStore((state) => state.workStatusSectionOrder);
   const setSectionOrder = useUIStore((state) => state.setWorkStatusSectionOrder);
-  const extensionSections = useWorkStatusExtensionSections();
-  const unavailableSections = useUnavailableWorkStatusSections();
+  const { extensionSections, sectionOrder, allSectionsHidden: noneVisible } = useWorkStatusSectionLayout();
   const sectionLabel = useSectionLabel(extensionSections);
-  const sectionOrder = React.useMemo(
-    () => resolveWorkStatusSectionOrder(storedOrder, extensionSections.ids, unavailableSections),
-    [extensionSections.ids, storedOrder, unavailableSections],
-  );
   const dragging = React.useRef(false);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -131,7 +123,6 @@ export const WorkStatusSectionsDialog: React.FC<{
   }, [sectionLabel, sectionOrder, t]);
 
   const allVisible = sectionOrder.every((id) => isWorkStatusSectionVisible(hidden, id));
-  const noneVisible = areAllWorkStatusSectionsHidden(hidden, extensionSections.ids, unavailableSections);
 
   const handleShowAll = () => setHiddenSections([]);
 

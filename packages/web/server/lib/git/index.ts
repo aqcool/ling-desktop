@@ -1,5 +1,6 @@
 
 export * from './service.js';
+export { applyTurn, turnRequest } from './turn-commit.js';
 export { setLinkedTaskTitle } from './task-title-session.js';
 export * from './credentials.js';
 export * from './identity-storage.js';

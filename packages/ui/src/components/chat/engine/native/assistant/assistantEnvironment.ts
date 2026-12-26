@@ -26,6 +26,7 @@ import { useUIStore } from '@/stores/useUIStore';
 import { useChatSurfaceMode } from '../../../useChatSurfaceMode';
 import { useOpenChatLink } from '../../../useOpenChatLink';
 import { useOpenAttachment } from '../../../message/useOpenAttachment';
+import { TurnActions } from '../../../message/turnActions';
 import { useOpenTurnDiff } from '../../../message/useOpenTurnDiff';
 import { useChatGuestScope } from '@/lib/guests/machine-scope-context';
 
@@ -37,15 +38,16 @@ export function useNativeAssistantEnvironment(sessionId: string) {
     const theme = useOptionalThemeSystem()?.currentTheme;
     const guestLinks = useGuestLinkRules();
     const openTurnDiff = useOpenTurnDiff();
+    const reviewTurn = useContext(TurnActions);
     const expandReasoningWhileStreaming = useUIStore((state) => state.expandReasoningWhileStreaming);
     const repositoryUrls = useRepositoryUrlMatcher();
     const openNoticeLink = useOpenChatLink(useEffectiveDirectory() ?? '');
     const openAttachment = useOpenAttachment(undefined);
     const sourceControlDescriptorOf = useSourceControlDescriptorOf();
     const controls = useAssistantActionsEnvironment(sessionId, theme);
-    return useMemo(() => ({ providers, currentAgent, savedAgent, surface, theme, guestLinks, openTurnDiff, expandReasoningWhileStreaming,
+    return useMemo(() => ({ providers, currentAgent, savedAgent, surface, theme, guestLinks, openTurnDiff, reviewTurn, expandReasoningWhileStreaming,
         repositoryUrls, openNoticeLink, openAttachment, sourceControlDescriptorOf, controls }),
-        [providers, currentAgent, savedAgent, surface, theme, guestLinks, openTurnDiff, expandReasoningWhileStreaming,
+        [providers, currentAgent, savedAgent, surface, theme, guestLinks, openTurnDiff, reviewTurn, expandReasoningWhileStreaming,
             repositoryUrls, openNoticeLink, openAttachment, sourceControlDescriptorOf, controls]);
 }
 

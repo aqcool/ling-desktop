@@ -62,7 +62,7 @@ describe('section arrangement dialog', () => {
       }
     };
     ({ WorkStatusSectionsDialog } = await import('./WorkStatusSectionsDialog'));
-    useUIStore.setState({ workStatusSectionOrder: [...WORK_STATUS_SECTION_IDS], workStatusHiddenSections: [], isMobile: false, mobileWorkStatusHiddenSections: ['subagents'] });
+    useUIStore.setState({ workStatusSectionOrderExplicit: true, workStatusSectionOrder: [...WORK_STATUS_SECTION_IDS], workStatusHiddenSections: [], isMobile: false, mobileWorkStatusHiddenSections: ['subagents'] });
     closeCount = 0;
     const container = document.createElement('div');
     document.body.appendChild(container);
@@ -75,6 +75,11 @@ describe('section arrangement dialog', () => {
     useGuestsStore.setState({ guests: [] });
     await win.happyDOM.close();
     restoreGlobals();
+  });
+
+  test('the initial arrangement follows the same project-first order as the panel', async () => {
+    await act(async () => useUIStore.setState({ workStatusSectionOrderExplicit: false }));
+    expect(order().slice(0, 4)).toEqual(['repository', 'session', 'tasks', 'openDecisions']);
   });
 
   test('mouse dragging commits once on drop and leaves visibility alone', async () => {
@@ -161,9 +166,7 @@ describe('section arrangement dialog', () => {
     await act(async () => dispatch('touchstart', 18));
     await act(async () => dispatch('touchmove', 90));
     await act(async () => dispatch('touchend', 90));
-    // Workflows are not in this build and the todo tool is off here, so
-    // neither section is listed.
-    expect(order()).toEqual(WORK_STATUS_SECTION_IDS.filter((id) => id !== 'workflows' && id !== 'tasks'));
+    expect(order()).toEqual(WORK_STATUS_SECTION_IDS.filter((id) => id !== 'workflows'));
     await act(async () => {
       dispatch('touchstart', 18);
       await new Promise((resolve) => setTimeout(resolve, 220));

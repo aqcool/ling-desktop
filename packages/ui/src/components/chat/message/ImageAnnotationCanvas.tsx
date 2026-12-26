@@ -1,5 +1,6 @@
 import React from 'react';
-import { arrowHead, bounds, enoughExtent, handles, LINE_HEIGHT, penPath, textPlacement, transformMark, type Mark } from './imageAnnotation';
+import { mosaicPixels } from './imageAnnotationExport';
+import { annotationRegion, arrowHead, bounds, enoughExtent, handles, LINE_HEIGHT, penPath, textPlacement, transformMark, type Mark } from './imageAnnotation';
 import type { Annotation } from './useImageAnnotation';
 import type { Point, Size } from './imageViewerMath';
 
@@ -8,6 +9,10 @@ function AnnotationInk({ mark, hit = false }: { mark: Mark; hit?: boolean }) {
     const [a, b] = points;
     const box = bounds(points);
     switch (mark.kind) {
+        case 'crop': return hit ? <rect {...box} /> : null;
+        case 'mosaic': return hit || !mark.pixels
+            ? <rect {...box} fill={hit ? 'transparent' : 'currentColor'} stroke="none" />
+            : <image {...box} href={mark.pixels} preserveAspectRatio="none" style={{ imageRendering: 'pixelated' }} />;
         case 'pen': return <path d={penPath(points)} />;
         case 'rectangle': return <rect {...box} rx={width} fill="none" />;
         case 'ellipse': return <ellipse cx={box.x + box.width / 2} cy={box.y + box.height / 2} rx={box.width / 2} ry={box.height / 2} fill="none" />;
@@ -95,10 +100,25 @@ export function ImageAnnotationCanvas({ editor, size, fit, scale }: Props) {
             return;
         }
         if (!moving && original.kind === 'text') editor.edit(original, size);
-        else if (enoughExtent(next)) editor.save(next);
+        else if (enoughExtent(next)) {
+            if (next.kind === 'crop' || next.kind === 'mosaic') {
+                const region = annotationRegion(next.points, size);
+                if (!region) return;
+                const { x, y, width, height } = region;
+                next = { ...next, points: [{ x, y }, { x: x + width, y: y + height }] };
+                if (next.kind === 'mosaic') {
+                    const image = e.currentTarget.parentElement?.querySelector('img');
+                    if (!image) return;
+                    next.pixels = mosaicPixels(image, region, Math.max(8, 14 / fit));
+                }
+            }
+            editor.save(next);
+        }
     };
     const live = editing ?? draft;
     const visible = live && !marks.some(m => m.id === live.id) ? [...marks, live] : marks;
+    const crop = live?.kind === 'crop' ? live : marks.find(mark => mark.kind === 'crop');
+    const cut = crop && bounds(crop.points);
     const selection = selected && draft?.id === selected.id ? draft : selected;
     const grip = 5 / scale;
     return <>
@@ -116,6 +136,11 @@ export function ImageAnnotationCanvas({ editor, size, fit, scale }: Props) {
                     </g>;
                 })}
             </g>
+            {cut && <g pointerEvents="none">
+                <path fillRule="evenodd" fill="black" opacity="0.55"
+                    d={`M0 0H${size.width}V${size.height}H0Z M${cut.x} ${cut.y}h${cut.width}v${cut.height}h-${cut.width}Z`} />
+                <rect {...cut} fill="none" stroke="white" strokeWidth={1.5 / scale} strokeDasharray={5 / scale} />
+            </g>}
             {enabled && tool === 'select' && !editing && <g stroke="transparent" fill="none" strokeLinecap="round" strokeLinejoin="round">
                 {marks.map(mark => <g key={mark.id} data-mark={mark.id} strokeWidth={Math.max(mark.width, 16 / scale)}>
                     <AnnotationInk mark={mark} hit />

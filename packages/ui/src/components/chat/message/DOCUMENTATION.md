@@ -253,6 +253,15 @@ turn projection and scroll-follow policy.
 The stage updates zoom and pan directly on the picture between React renders.
 Drawing in natural image coordinates inside that element keeps marks aligned
 through a pinch and lets export use the same geometry at full resolution.
+Crop clips the source image and the exported SVG to the same rectangle. A
+new crop replaces the previous crop in one undo step. Mosaic samples pixels
+from the original image when the user finishes drawing or moving the region.
+
+An image opened from the draft carries its attachment draft key. Saving an
+edit replaces that attachment in place, keeps its citation name and drops
+any reference to the original file on disk. A changed target or removed
+attachment cancels replacement. Editing a picture from a sent message adds
+a copy to the draft.
 
 ### Why labels are typed in the comment pill and not on the picture
 

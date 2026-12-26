@@ -235,6 +235,15 @@ This module provides Git repository operations for the web server runtime, inclu
 
 ### Local mutations and checkout state
 
+The turn endpoint matches selected text changes against Git's current diff
+from HEAD. Git generates all patch headers and content locally. A different
+hunk in a selected file requires confirmation. Staged matches are compared
+by their original coordinates, working matches by their resulting coordinates.
+The operation holds the index lock, prepares the updated index separately and
+commits against an isolated index based on HEAD. Revert reverses the selected
+working changes and any matching staged changes. A stale or overlapping
+selection must fail without publishing the prepared index.
+
 - A failed project create command still marks any worktree it leaves behind. A tool-created locked checkout remains removable after that failure.
 - Branch metadata writes retry bounded config-lock conflicts because background worktree creation writes the same shared Git configuration concurrently.
 - Stash application uses `--index` to preserve the staged/unstaged split. Git can restore some files before returning an error, so Apply never retries without `--index`.

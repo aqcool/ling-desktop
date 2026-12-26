@@ -1,5 +1,8 @@
 export const imageViewerI18n = {
   en: {
+    'chat.imageViewer.annotation.replace': "Replace attachment",
+    'chat.imageViewer.annotation.crop': "Crop",
+    'chat.imageViewer.annotation.mosaic': "Pixelate",
     'chat.imageViewer.annotation.toggle': "Annotate",
     'chat.imageViewer.annotation.select': "Select",
     'chat.imageViewer.annotation.pen': "Pen",
@@ -47,6 +50,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "This picture is too large to preview",
   },
   ar: {
+    'chat.imageViewer.annotation.replace': "استبدال المرفق",
+    'chat.imageViewer.annotation.crop': "اقتصاص",
+    'chat.imageViewer.annotation.mosaic': "فسيفساء",
     'chat.imageViewer.annotation.toggle': "إضافة تعليقات",
     'chat.imageViewer.annotation.select': "تحديد",
     'chat.imageViewer.annotation.pen': "قلم",
@@ -94,6 +100,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "هذه الصورة أكبر من أن تُعرض",
   },
   de: {
+    'chat.imageViewer.annotation.replace': "Anhang ersetzen",
+    'chat.imageViewer.annotation.crop': "Zuschneiden",
+    'chat.imageViewer.annotation.mosaic': "Verpixeln",
     'chat.imageViewer.annotation.toggle': "Beschriften",
     'chat.imageViewer.annotation.select': "Auswählen",
     'chat.imageViewer.annotation.pen': "Stift",
@@ -141,6 +150,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Dieses Bild ist zu groß für die Vorschau",
   },
   es: {
+    'chat.imageViewer.annotation.replace': "Reemplazar adjunto",
+    'chat.imageViewer.annotation.crop': "Recortar",
+    'chat.imageViewer.annotation.mosaic': "Pixelar",
     'chat.imageViewer.annotation.toggle': "Anotar",
     'chat.imageViewer.annotation.select': "Seleccionar",
     'chat.imageViewer.annotation.pen': "Lápiz",
@@ -188,6 +200,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Esta imagen es demasiado grande para la vista previa",
   },
   fr: {
+    'chat.imageViewer.annotation.replace': "Remplacer la pièce jointe",
+    'chat.imageViewer.annotation.crop': "Recadrer",
+    'chat.imageViewer.annotation.mosaic': "Pixéliser",
     'chat.imageViewer.annotation.toggle': "Annoter",
     'chat.imageViewer.annotation.select': "Sélectionner",
     'chat.imageViewer.annotation.pen': "Crayon",
@@ -235,6 +250,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Cette image est trop grande pour l’aperçu",
   },
   gl: {
+    'chat.imageViewer.annotation.replace': "Substituír anexo",
+    'chat.imageViewer.annotation.crop': "Recortar",
+    'chat.imageViewer.annotation.mosaic': "Pixelar",
     'chat.imageViewer.annotation.toggle': "Anotar",
     'chat.imageViewer.annotation.select': "Seleccionar",
     'chat.imageViewer.annotation.pen': "Lapis",
@@ -282,6 +300,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Esta imaxe é grande de máis para a vista previa",
   },
   he: {
+    'chat.imageViewer.annotation.replace': "החלפת הקובץ המצורף",
+    'chat.imageViewer.annotation.crop': "חיתוך",
+    'chat.imageViewer.annotation.mosaic': "טשטוש בפיקסלים",
     'chat.imageViewer.annotation.toggle': "הוספת סימונים",
     'chat.imageViewer.annotation.select': "בחירה",
     'chat.imageViewer.annotation.pen': "עט",
@@ -329,6 +350,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "התמונה הזו גדולה מדי לתצוגה מקדימה",
   },
   it: {
+    'chat.imageViewer.annotation.replace': "Sostituisci allegato",
+    'chat.imageViewer.annotation.crop': "Ritaglia",
+    'chat.imageViewer.annotation.mosaic': "Effetto mosaico",
     'chat.imageViewer.annotation.toggle': "Annota",
     'chat.imageViewer.annotation.select': "Seleziona",
     'chat.imageViewer.annotation.pen': "Penna",
@@ -376,6 +400,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Questa immagine è troppo grande per l’anteprima",
   },
   ja: {
+    'chat.imageViewer.annotation.replace': "添付画像を置き換える",
+    'chat.imageViewer.annotation.crop': "切り抜き",
+    'chat.imageViewer.annotation.mosaic': "モザイク",
     'chat.imageViewer.annotation.toggle': "書き込む",
     'chat.imageViewer.annotation.select': "選択",
     'chat.imageViewer.annotation.pen': "ペン",
@@ -423,6 +450,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "この画像は大きすぎてプレビューできません",
   },
   ko: {
+    'chat.imageViewer.annotation.replace': "첨부 파일 바꾸기",
+    'chat.imageViewer.annotation.crop': "자르기",
+    'chat.imageViewer.annotation.mosaic': "모자이크",
     'chat.imageViewer.annotation.toggle': "주석 달기",
     'chat.imageViewer.annotation.select': "선택",
     'chat.imageViewer.annotation.pen': "펜",
@@ -470,6 +500,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "이 이미지는 너무 커서 미리 볼 수 없습니다",
   },
   nl: {
+    'chat.imageViewer.annotation.replace': "Bijlage vervangen",
+    'chat.imageViewer.annotation.crop': "Bijsnijden",
+    'chat.imageViewer.annotation.mosaic': "Pixeleren",
     'chat.imageViewer.annotation.toggle': "Annoteren",
     'chat.imageViewer.annotation.select': "Selecteren",
     'chat.imageViewer.annotation.pen': "Pen",
@@ -517,6 +550,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Deze afbeelding is te groot voor een voorbeeld",
   },
   pl: {
+    'chat.imageViewer.annotation.replace': "Zastąp załącznik",
+    'chat.imageViewer.annotation.crop': "Przytnij",
+    'chat.imageViewer.annotation.mosaic': "Pikselizacja",
     'chat.imageViewer.annotation.toggle': "Dodaj adnotacje",
     'chat.imageViewer.annotation.select': "Zaznacz",
     'chat.imageViewer.annotation.pen': "Pióro",
@@ -564,6 +600,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Ten obraz jest za duży, aby go wyświetlić",
   },
   'pt-BR': {
+    'chat.imageViewer.annotation.replace': "Substituir anexo",
+    'chat.imageViewer.annotation.crop': "Recortar",
+    'chat.imageViewer.annotation.mosaic': "Pixelizar",
     'chat.imageViewer.annotation.toggle': "Anotar",
     'chat.imageViewer.annotation.select': "Selecionar",
     'chat.imageViewer.annotation.pen': "Caneta",
@@ -611,6 +650,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Esta imagem é grande demais para a pré-visualização",
   },
   tr: {
+    'chat.imageViewer.annotation.replace': "Eki değiştir",
+    'chat.imageViewer.annotation.crop': "Kırp",
+    'chat.imageViewer.annotation.mosaic': "Pikselleştir",
     'chat.imageViewer.annotation.toggle': "İşaretle",
     'chat.imageViewer.annotation.select': "Seç",
     'chat.imageViewer.annotation.pen': "Kalem",
@@ -658,6 +700,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Bu görsel önizleme için çok büyük",
   },
   uk: {
+    'chat.imageViewer.annotation.replace': "Замінити вкладення",
+    'chat.imageViewer.annotation.crop': "Обрізати",
+    'chat.imageViewer.annotation.mosaic': "Пікселізація",
     'chat.imageViewer.annotation.toggle': "Додати позначки",
     'chat.imageViewer.annotation.select': "Вибрати",
     'chat.imageViewer.annotation.pen': "Перо",
@@ -705,6 +750,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "Це зображення завелике для перегляду",
   },
   'zh-CN': {
+    'chat.imageViewer.annotation.replace': "替换附件",
+    'chat.imageViewer.annotation.crop': "裁剪",
+    'chat.imageViewer.annotation.mosaic': "马赛克",
     'chat.imageViewer.annotation.toggle': "标注",
     'chat.imageViewer.annotation.select': "选择",
     'chat.imageViewer.annotation.pen': "画笔",
@@ -752,6 +800,9 @@ export const imageViewerI18n = {
     'chat.imageViewer.tooLarge': "这张图片太大，无法预览",
   },
   'zh-TW': {
+    'chat.imageViewer.annotation.replace': "取代附件",
+    'chat.imageViewer.annotation.crop': "裁切",
+    'chat.imageViewer.annotation.mosaic': "馬賽克",
     'chat.imageViewer.annotation.toggle': "標註",
     'chat.imageViewer.annotation.select': "選取",
     'chat.imageViewer.annotation.pen': "畫筆",

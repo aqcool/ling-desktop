@@ -1,8 +1,8 @@
 import { hasRightToLeftText } from '@/lib/i18n/textDirection';
 import type { Point, Size } from './imageViewerMath';
 
-export const shortcuts = { select: 'V', pen: 'P', text: 'T', rectangle: 'R', ellipse: 'O', arrow: 'A' } as const;
-export const tools = ['select', 'pen', 'text', 'rectangle', 'ellipse', 'arrow'] as const;
+export const shortcuts = { select: 'V', pen: 'P', text: 'T', rectangle: 'R', ellipse: 'O', arrow: 'A', crop: 'C', mosaic: 'M' } as const;
+export const tools = ['select', 'pen', 'text', 'rectangle', 'ellipse', 'arrow', 'crop', 'mosaic'] as const;
 export type Tool = keyof typeof shortcuts;
 export type Mark = {
     id: number;
@@ -10,6 +10,7 @@ export type Mark = {
     color: string;
     width: number;
     points: Point[];
+    pixels?: string;
     text?: string;
     lines?: string[];
     font?: number;
@@ -91,6 +92,20 @@ export function placeText(mark: Mark, text: string, size: Size, measure: (line: 
         return { ...mark, font, text, lines, points: [{ x, y }, { x: x + width, y: y + height }] };
     };
     return layout(fullFont);
+}
+
+export function annotationRegion(points: Point[], size: Size) {
+    const box = bounds(points);
+    const x = Math.max(0, Math.floor(box.x));
+    const y = Math.max(0, Math.floor(box.y));
+    const width = Math.min(size.width, Math.ceil(box.x + box.width)) - x;
+    const height = Math.min(size.height, Math.ceil(box.y + box.height)) - y;
+    return width > 0 && height > 0 ? { x, y, width, height } : null;
+}
+
+export function putMark(marks: Mark[], next: Mark): Mark[] {
+    if (marks.some(mark => mark.id === next.id)) return marks.map(mark => mark.id === next.id ? next : mark);
+    return [...marks.filter(mark => next.kind !== 'crop' || mark.kind !== 'crop'), next];
 }
 
 export function enoughExtent(mark: Mark) {

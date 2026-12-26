@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   WORK_STATUS_SECTION_IDS,
+  workStatusDisplayOrder,
   WORK_STATUS_SECTION_LABEL_KEYS,
   areAllWorkStatusSectionsHidden,
   getWorkStatusPanelPresentation,
@@ -11,6 +12,14 @@ import {
 } from './sections';
 
 describe('section registry', () => {
+  test('puts actions ahead of diagnostics until a user arranges the panel', () => {
+    const saved = [...WORK_STATUS_SECTION_IDS, 'ext:custom'];
+    const order = workStatusDisplayOrder(saved, false);
+    expect(order.slice(0, 5)).toEqual(['repository', 'session', 'tasks', 'openDecisions', 'toolCalls']);
+    expect([...order].sort()).toEqual([...saved].sort());
+    expect(workStatusDisplayOrder(saved, true)).toEqual(saved);
+  });
+
   test('restores defaults for missing or empty saved order', () => {
     for (const value of [undefined, null, []]) {
       expect(sanitizeWorkStatusSectionOrder(value)).toEqual([...WORK_STATUS_SECTION_IDS]);

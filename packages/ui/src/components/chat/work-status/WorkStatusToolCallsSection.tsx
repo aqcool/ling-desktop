@@ -64,7 +64,7 @@ export function WorkStatusToolCallsSection(props: Props) {
       icon="tools"
       title={t('contextSidebar.breakdown.toolCalls') + ' ' + parts.length}
       summary={<Elapsed total start={start} end={end} live={running} />}
-      collapsedContent={rows(parts.slice(-4))}
+      collapsedContent={running ? rows(parts.filter(part => part.state.status === 'running' || part.state.status === 'pending').slice(-1)) : null}
     >
       <ScrollableOverlay outerClassName="max-h-72" disableHorizontal>{rows(parts)}</ScrollableOverlay>
     </WorkStatusCollapsibleSection>

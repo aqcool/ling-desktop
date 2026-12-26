@@ -392,7 +392,7 @@ its own read when requested.
 | Pinned messages | `getContextObligatoryMessages` + `state.part`, else one `getSessionMessage` read (`hooks/usePinnedMessageLabels.ts`, shared with the phone's pinned row) | see below |
 | Pinned notes and plans, memory counts | `useSessionKnowledge` over `useSessionKnowledgeStore`, the server's summary for the session | one store with the pin toggles in Project knowledge and the phone's pinned row; read again when the session's pins change, when the owning project's notes or plans change and when the stored memories change (`storedRevision` of `useAgentMemoryStore`, moved only after the server confirmed a delete, because a count read during it is the old one). A failed read keeps the last answer |
 | Task progress | `useWorkStatusTurn` reads the latest successful `todowrite` in the visible turn. The session todo store covers incomplete history. Live phases come from session status, parts and blocking requests. The idle record or the session outcome dated after the user message supplies the result. | Visible with a live phase, result or task list. Only a list supplies a percentage. An unfinished list stays unfinished when a reply succeeds. |
-| Tool calls | The same turn, excluding session notices and respecting the revert boundary. | Independent section with the last four calls when collapsed. Its elapsed time moves to Task progress when hidden or empty. |
+| Tool calls | The same turn, excluding session notices and respecting the revert boundary. | When collapsed, it shows at most one active or pending call. Its elapsed time moves to Task progress when hidden or empty. |
 
 ### Subagent rows
 
@@ -748,7 +748,7 @@ It shows in the desktop card, the phone's Work status tab and the VS Code card, 
 
 The scan (`openDecisions/scan.ts`) requests the newest 50 messages in one page on open or restart. When the server returns a cursor, **Check older** continues from it for up to five pages at the server’s page size. It follows `findMessagePageItem`'s paging rules: a repeated or empty cursor with items is an error, and an empty last page counts as the start only once the previous page's last message is read back. Closing the section or changing its session cancels the requests in flight. Each read lists the session's server inbox first and history second, so an answer that moves from the inbox to history between the two reads is never missed. At most one head read (inbox, then history) is in flight at any time, across restarts too: a restart waits for a head read still in flight before its own first read; every completed head read is published, being a valid server snapshot of its moment, and a change that arrived meanwhile starts one more read after a short coalescing delay, so progress never depends on a quiet session and older-history passes are not blocked by head reads. Restarts coalesce into one new scan with no read from a superseded one. A failed head re-read is kept apart from the older scan's status and clears when a later re-read succeeds; Retry after a head-only failure reads the head again, it does not restart the history pass or mark the retained rows as rechecking, while Retry after a failed history page continues that pass from its cursor. When the position itself is lost (a repeated cursor, one the server refuses, or a last message the server answers 404 for), reading on can only fail again, so Retry starts over from the newest page. A failed inbox read or re-read shows the failure with Retry even when no row exists. The scan keeps every message it reads and derives the staged-revert boundary from the merged sequence (`model.ts`): messages at or after `revert.messageID` count for no block and no answer, and a boundary not found while the scan is incomplete hides everything read so far, while a complete scan without it hides nothing. A change of that id (stage, undo, commit) drops every retained row and all scan state and starts again from "Reading messages…": rows read under an older boundary are never kept or unhidden, because a commit deletes the messages with the marker. A gap restarts too but keeps the known rows, marked as rechecking, until the new pass ends. `openDecisions/model.ts` derives the rows from the scan, the open pages and the extension catalog.
 
-States show even with zero rows: reading, checking again, a failed read with Retry, older messages not checked, replies still checking (the catalog or a last text part that a fresh page cannot prove ended) or unknown (the catalog or the inbox read failed), open pages loading, or failed with their own Retry (it re-reads the host's snapshot, or the viewed machine session's: `retryLaterPages`, `retryMachineLaterPages`; when both reads fail, each Retry's accessible name adds its own failure text, "Retry: …", so the two buttons differ), and "pages are not available here" in VS Code and isolated spaces (reply blocks still list). "No open decisions" appears only when the scan reached the start, the inbox read succeeded, no block is checking or unknown, and the applicable page source is loaded.
+States show even with zero rows: reading, checking again, a failed read with Retry, older messages not checked, replies still checking (the catalog or a last text part that a fresh page cannot prove ended) or unknown (the catalog or the inbox read failed), open pages loading, or failed with their own Retry (it re-reads the host's snapshot, or the viewed machine session's: `retryLaterPages`, `retryMachineLaterPages`; when both reads fail, each Retry's accessible name adds its own failure text, "Retry: …", so the two buttons differ), and "pages are not available here" in VS Code and isolated spaces (reply blocks still list). The section disappears only when the completed scan and all applicable sources establish that there are no decisions.
 
 Live changes come from the directory store (`openDecisions/live.ts`): every structural change of the session (a message created, completed or delivered; a part appended or ended; a page call that settles), never a text delta or a first-token patch. The changed records are merged into the scan by message id and placed by the store's order, with no request for history. The inbox is read again when messages came, went or were delivered, one read in flight and one queued. Changes that arrive during a first or head read wait and go on top of its answer. A message older than everything read is left to the history pass, and one held without its content keeps what the scan read. The newest page is read again only when the store cannot answer: a delivered message left it, a new message has no neighbour the scan knows, an answer left the inbox without showing up in the history, or on Retry. A newest page that overlaps nothing already read restarts the scan. Gaps restart it: the host's message-stream gap (`subscribeStreamGap`, also in VS Code), the control stream's `event-stream-ready` (not the one replayed when the section subscribes; so right after the app loads, the first live one re-reads once, which also covers a change made before the message stream connected), and an upstream gap or reconnect of the session's machine or space (`subscribeUpstreamGap`). Between a silent disconnect and the next ready event no signal exists, so the last result stands, as the chat's own page cards do.
 
@@ -770,30 +770,15 @@ Automatic pagination delayed opening Work status on long sessions. The first pag
 
 ## Section order
 
-The default order is by durability:
+The panel and the arrangement dialog use the same display order. Project
+and Session come first, followed by Tasks, Open decisions, Tool calls and
+Subagents. The remaining sections keep their stored order. Session shows the
+latest assistant model or explicit model switch next to its title.
 
-1. **Session** (goal, context, cost), **Project** (attention, branch,
-   changes, PR, checks), **Usage**, **Context sources**, and **Turn stats**
-   (session telemetry: throughput, duration, TTFT, cache hit rate) — true for as
-   long as the session is open. Usage sits here rather than lower down because a
-   spent quota stops the work outright, and Context sources because it holds the
-   linked issue and PR, which tell what the session is about;
-2. **Subagents**, **Tasks**, **Tool calls** and **Workflows** — what is happening right now;
-3. **MCP**, **Open decisions** and **Pinned messages** — supporting material.
-
-The sections dialog has drag handles for changing this order, including hidden
-sections. A drop updates the panel immediately. `workStatusSectionOrder` is a
-profile preference persisted through the settings registry and the local UI
-store. Missing or empty order uses the default; duplicate and obsolete ids are
-discarded, and newly introduced sections append in default order, except those listed in `PLACED_AFTER` (`sections.ts`), which go right after their default neighbour: Tasks follows Subagents, Tool calls follows Tasks and Open decisions follows MCP in every saved list, where the default puts them. Visibility
-changes never alter positions.
-
-Clients saved the default as their order without the user choosing it, so a
-saved list can't tell a choice from the default on its own.
-`workStatusSectionOrderExplicit` turns true on the first drag. Without it, an
-order that matches the old default with Context sources last moves that section
-up, on load and on each settings apply; any other order stays. The marker keeps
-a user who drags Context sources back to the bottom from being moved again.
+A first drag sets `workStatusSectionOrderExplicit` and stores the chosen order.
+After that the panel respects the user's arrangement, even when a section is
+hidden. The stored order still handles legacy profiles, missing sections,
+extension IDs and the `PLACED_AFTER` insertion rules in `sections.ts`.
 
 `WorkStatusPrimaryGroup` supplies Session and Project through a composition
 callback so the panel can place them independently while retaining one set of

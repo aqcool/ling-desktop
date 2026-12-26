@@ -25,6 +25,7 @@ import type { Rect, Size } from './imageViewerMath';
 
 const icons = {
     select: 'cursor', pen: 'edit-2', text: 'text', rectangle: 'checkbox-blank', ellipse: 'checkbox-blank-circle', arrow: 'arrow-right-up',
+    crop: 'scissors', mosaic: 'apps',
 } satisfies Record<Tool, IconName>;
 const redoIcon: IconName = 'arrow-go-forward';
 const weightLabels = ['chat.imageViewer.annotation.thin', 'chat.imageViewer.annotation.medium', 'chat.imageViewer.annotation.thick'] as const;
@@ -51,7 +52,7 @@ function AddButton({ editor }: { editor: Annotation }) {
     const { t } = useI18n();
     return <Button size="sm" disabled={editor.busy || (!editor.dirty && !editor.draftText.trim())} onClick={editor.attach}>
         {editor.busy ? <Spinner className="size-4" /> : <Icon name="attachment-2" className="size-4" />}
-        {t('chat.imageViewer.annotation.add')}
+        {t(editor.replace ? 'chat.imageViewer.annotation.replace' : 'chat.imageViewer.annotation.add')}
     </Button>;
 }
 

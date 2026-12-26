@@ -1037,7 +1037,6 @@ export interface GitDeleteBranchPayload {
 export interface GitRemoveRemotePayload {
   remote: string;
 }
-
 export interface CreateGitCommitOptions {
   addAll?: boolean;
   files?: string[];
@@ -1113,6 +1112,7 @@ export interface GitAPI {
   previewGitWorktree?(directory: string, payload: CreateGitWorktreePayload): Promise<GitWorktreeCreateResult>;
   createGitWorktree?(directory: string, payload: CreateGitWorktreePayload): Promise<GitWorktreeCreateResult>;
   deleteGitWorktree?(directory: string, payload: RemoveGitWorktreePayload): Promise<{ success: boolean }>;
+  applyGitTurn?: import('./git-turn').ApplyGitTurn;
   createGitCommit?(directory: string, message: string, options?: CreateGitCommitOptions): Promise<GitCommitResult>;
   gitPush?(directory: string, options?: { remote?: string; branch?: string; options?: string[] | Record<string, unknown> }): Promise<GitPushResult>;
   gitPull?(directory: string, options?: GitPullOptions): Promise<GitPullResult>;

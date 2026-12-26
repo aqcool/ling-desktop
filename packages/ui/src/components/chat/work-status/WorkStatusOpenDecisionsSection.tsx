@@ -28,8 +28,8 @@ export const WorkStatusOpenDecisionsSection: React.FC<Props> = ({ sessionId, dir
     () => readMessageFocusInFlight(sessionId),
     () => null,
   );
-  useReportWorkStatusPresence('openDecisions', sessionId !== null);
-  if (!sessionId) return null;
+  useReportWorkStatusPresence('openDecisions', sessionId !== null && !list.none);
+  if (!sessionId || list.none) return null;
 
   const labelOf = (row: DecisionRow): string => {
     if (row.kind === 'block') return row.title ?? t('chat.workStatus.openDecisions.untitledBlock');
@@ -87,7 +87,6 @@ export const WorkStatusOpenDecisionsSection: React.FC<Props> = ({ sessionId, dir
     ));
   }
   if (list.pages === 'unavailable') note('pages-unavailable', t('chat.workStatus.openDecisions.pagesUnavailable'));
-  if (list.none) note('none', t('chat.workStatus.openDecisions.none'));
 
   return (
     <WorkStatusSection title={t('chat.workStatus.section.openDecisions')} icon="question">

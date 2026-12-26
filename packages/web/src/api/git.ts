@@ -22,6 +22,7 @@ export const createWebGitAPI = (): GitAPI => ({
   getGitRangeFiles: gitApiHttp.getGitRangeFiles,
   getBranchBase: gitApiHttp.getBranchBase,
   revertGitFile: gitApiHttp.revertGitFile,
+  applyGitTurn: gitApiHttp.applyGitTurn,
   stageGitFile: gitApiHttp.stageGitFile,
   stageGitFiles: gitApiHttp.stageGitFiles,
   unstageGitFile: gitApiHttp.unstageGitFile,
