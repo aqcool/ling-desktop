@@ -17,10 +17,6 @@
     "GET /api/git/status",
     "GET /api/guests",
     "GET /api/integration",
-    "GET /api/location",
-    "GET /api/message-queue",
-    "GET /api/model",
-    "GET /api/model/default",
     "GET /api/ling-account/status",
     "GET /api/ling/enterprise-policy",
     "GET /api/ling/events",
@@ -32,6 +28,10 @@
     "GET /api/ling/session-index/children",
     "GET /api/ling/share-pages/waiting",
     "GET /api/ling/spaces",
+    "GET /api/location",
+    "GET /api/message-queue",
+    "GET /api/model",
+    "GET /api/model/default",
     "GET /api/opencode/compatibility",
     "GET /api/opencode/health",
     "GET /api/plugin",
@@ -1240,8 +1240,8 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/notifications/channels",
     "GET /api/ling/update-check",
+    "GET /api/notifications/channels",
     "GET /api/terminal/shells"
   ],
   "integrations.source-auth": [
@@ -1264,6 +1264,69 @@
     "GET /api/notifications/channels",
     "GET /api/terminal/shells",
     "POST /api/tracker/:provider/auth/start"
+  ],
+  "ling.chat": [
+    "DELETE /api/session-drafts/:id",
+    "GET /api/command",
+    "GET /api/config/command-configs",
+    "GET /api/config/plugins",
+    "GET /api/config/skills/catalog",
+    "GET /api/debug/location",
+    "GET /api/environment",
+    "GET /api/fs/find-by-name",
+    "GET /api/fs/stat",
+    "GET /api/info",
+    "GET /api/ling/message-search/status",
+    "GET /api/terminal/shells",
+    "POST /api/session",
+    "POST /api/session-knowledge/sync",
+    "POST /api/session/:sessionID",
+    "POST /api/session/:sessionID/prompt",
+    "POST /api/sessions/:id/message-sent",
+    "PUT@step /api/config/settings"
+  ],
+  "ling.editor": [
+    "GET /api/command",
+    "GET /api/config/command-configs",
+    "GET /api/config/plugins",
+    "GET /api/config/skills/catalog",
+    "GET /api/environment",
+    "GET /api/info",
+    "GET /api/terminal/shells"
+  ],
+  "ling.retention": [
+    "GET /api/command",
+    "GET /api/config/command-configs",
+    "GET /api/config/plugins",
+    "GET /api/config/skills/catalog",
+    "GET /api/environment",
+    "GET /api/info",
+    "GET /api/terminal/shells"
+  ],
+  "ling.shortcuts": [
+    "GET /api/environment",
+    "GET /api/info",
+    "GET /api/ling/update-check",
+    "GET /api/terminal/shells"
+  ],
+  "ling.theme-import": [
+    "GET /api/command",
+    "GET /api/config/command-configs",
+    "GET /api/config/plugins",
+    "GET /api/config/skills/catalog",
+    "GET /api/environment",
+    "GET /api/info",
+    "GET /api/terminal/shells",
+    "POST /api/config/themes/catalog/search"
+  ],
+  "ling.themes": [
+    "GET /api/command",
+    "GET /api/config/command-configs",
+    "GET /api/config/plugins",
+    "GET /api/config/skills/catalog",
+    "GET /api/environment",
+    "GET /api/info",
+    "GET /api/terminal/shells"
   ],
   "machines.capacity": [
     "GET /api/client-auth/clients",
@@ -1386,69 +1449,6 @@
   "model-picker.phone": [],
   "model-picker.search": [],
   "model-picker.sections": [],
-  "ling.chat": [
-    "DELETE /api/session-drafts/:id",
-    "GET /api/command",
-    "GET /api/config/command-configs",
-    "GET /api/config/plugins",
-    "GET /api/config/skills/catalog",
-    "GET /api/debug/location",
-    "GET /api/environment",
-    "GET /api/fs/find-by-name",
-    "GET /api/fs/stat",
-    "GET /api/info",
-    "GET /api/ling/message-search/status",
-    "GET /api/terminal/shells",
-    "POST /api/session",
-    "POST /api/session-knowledge/sync",
-    "POST /api/session/:sessionID",
-    "POST /api/session/:sessionID/prompt",
-    "POST /api/sessions/:id/message-sent",
-    "PUT@step /api/config/settings"
-  ],
-  "ling.editor": [
-    "GET /api/command",
-    "GET /api/config/command-configs",
-    "GET /api/config/plugins",
-    "GET /api/config/skills/catalog",
-    "GET /api/environment",
-    "GET /api/info",
-    "GET /api/terminal/shells"
-  ],
-  "ling.retention": [
-    "GET /api/command",
-    "GET /api/config/command-configs",
-    "GET /api/config/plugins",
-    "GET /api/config/skills/catalog",
-    "GET /api/environment",
-    "GET /api/info",
-    "GET /api/terminal/shells"
-  ],
-  "ling.shortcuts": [
-    "GET /api/environment",
-    "GET /api/info",
-    "GET /api/ling/update-check",
-    "GET /api/terminal/shells"
-  ],
-  "ling.theme-import": [
-    "GET /api/command",
-    "GET /api/config/command-configs",
-    "GET /api/config/plugins",
-    "GET /api/config/skills/catalog",
-    "GET /api/environment",
-    "GET /api/info",
-    "GET /api/terminal/shells",
-    "POST /api/config/themes/catalog/search"
-  ],
-  "ling.themes": [
-    "GET /api/command",
-    "GET /api/config/command-configs",
-    "GET /api/config/plugins",
-    "GET /api/config/skills/catalog",
-    "GET /api/environment",
-    "GET /api/info",
-    "GET /api/terminal/shells"
-  ],
   "operator.done": [
     "GET /api/command",
     "GET /api/config/command-configs",
