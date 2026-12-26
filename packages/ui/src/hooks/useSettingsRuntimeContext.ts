@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { isVSCodeRuntime, isWebRuntime } from '@/lib/desktop';
+import { canUseElectronDesktopIPC, isDesktopLocalOriginActive, isVSCodeRuntime, isWebRuntime } from '@/lib/desktop';
 import type { SettingsRuntimeContext } from '@/lib/settings/metadata';
 import { useEnterpriseMode, useEnterprisePolicyStore, useJevBlockedByEnterprise } from '@/stores/useEnterprisePolicyStore';
 import { useAccountsAvailable } from '@/stores/useLingAccountStore';
@@ -18,6 +18,7 @@ export function useSettingsRuntimeContext(isDesktop: boolean, isMobile: boolean)
     isVSCode: isVSCodeRuntime(),
     isWeb: !isDesktop && isWebRuntime(),
     isDesktop,
+    isDesktopLocalOrigin: isDesktop && canUseElectronDesktopIPC() && isDesktopLocalOriginActive(),
     isMobile,
     routingAvailable,
     enterpriseMode,

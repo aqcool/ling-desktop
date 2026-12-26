@@ -191,7 +191,7 @@ test('a zone row prints its project name once there are several projects, and th
     await act(async () => renderRow(false, true, { project: named }));
     expect(secondLine()?.textContent).toBe('openchamber-website');
     await act(async () => renderRow(false, true, { project: named, branchLabel: 'Fix login', placeMark: { place: 'space', label: 'Space' } }));
-    expect(secondLine()?.textContent).toBe('ling-websiteFix login');
+    expect(secondLine()?.textContent).toBe(named.label + 'Fix login');
 
     // Under its project header a row names no project.
     await act(async () => renderRow(false, false, { branchLabel: 'main' }));

@@ -1,3 +1,4 @@
+import { desktopDataCommand } from './desktop-data.mjs';
 import { canReuseManagedOpenCodePreflight } from './opencode-readiness.mjs';
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, MessageChannelMain, nativeImage, nativeTheme, net as electronNet, Notification, powerMonitor, powerSaveBlocker, protocol, screen, session, shell, systemPreferences, webContents } from 'electron';
 import contextMenu from 'electron-context-menu';
@@ -258,7 +259,6 @@ try {
 } catch (error) {
   console.warn('[electron] failed to register deep-link protocol:', error);
 }
-
 const readAppMetadata = () => {
   const candidates = [
     path.join(__dirname, 'package.json'),
@@ -277,10 +277,8 @@ const readAppMetadata = () => {
   }
   return { name: '@ling/electron', version: app.getVersion() };
 };
-
 const APP_METADATA = readAppMetadata();
 const APP_VERSION = APP_METADATA.version;
-
 const MINI_CHAT_WINDOW_WIDTH = 520;
 const MINI_CHAT_WINDOW_HEIGHT = 760;
 const MINI_CHAT_MIN_WINDOW_WIDTH = 360;
@@ -3386,7 +3384,6 @@ const fileDownloadSink = createFileDownloadSink({
   getDefaultDir: () => { try { return app.getPath('downloads'); } catch { return os.homedir(); } },
   replaceFile: replaceFileWithRetry,
 });
-
 const handleInvoke = async (browserWindow, command, args = {}, senderWebContents = null) => {
   if (command.startsWith('desktop_server_')) return serverServiceCommands(command, args);
   if (contextWindows.handles(command)) return contextWindows.invoke(browserWindow, command, args);
@@ -4759,7 +4756,6 @@ const attachApplicationIcon = createApplicationIcon({
   app, BrowserWindow, nativeImage, isLocalSender, readSettingsRoot, mutateSettingsRoot, log,
   directory: applicationIconDir,
 });
-
 ipcMain.handle('ling:invoke', async (event, command, args) => {
   if (command === 'computer_use' && args?.action === 'enabled') await runtimeConfigGate.whenReleased();
   if (command === 'desktop_set_traffic_light_header_height') {
@@ -4772,8 +4768,12 @@ ipcMain.handle('ling:invoke', async (event, command, args) => {
   }
   const local = isLocalSender(event.sender);
   const browserWindow = BrowserWindow.fromWebContents(event.sender);
-  if (command === 'computer_use') {
+  if (command === 'computer_use' || command === 'desktop_data') {
     if (!local || browserWindow !== state.mainWindow || event.senderFrame !== event.sender.mainFrame) throw new Error('Local main window only');
+    if (command === 'desktop_data') return desktopDataCommand({
+      directory: path.dirname(settingsFilePath()), packaged: app.isPackaged, version: APP_VERSION,
+      session: session.defaultSession, shell, appData: app.getPath('appData'),
+    }, args);
     return computer.command(args?.action, args);
   }
   const result = await handleInvoke(browserWindow, command, args, event.sender);

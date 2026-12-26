@@ -1,6 +1,8 @@
 import React from 'react';
 import type { IconName } from '@/components/icon/icons';
 import { useGuestPages } from '@/hooks/useGuestSurfaces';
+import { isMobileSurfaceRuntime } from '@/lib/runtimeSurface';
+import { isVSCodeRuntime } from '@/lib/desktop';
 import { useI18n } from '@/lib/i18n';
 import { guestPackageIconSrc, resolveGuestIconName } from '@/lib/guests/icon';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
@@ -10,10 +12,11 @@ import { useSessionDisplayStore } from '@/stores/useSessionDisplayStore';
 import { useUIStore } from '@/stores/useUIStore';
 import { orderSidebarPages } from './sidebarPageOrder';
 
-type BuiltinPageId = 'overview' | 'source-board' | 'scheduled' | 'archive' | 'stats' | 'integrations';
+type BuiltinPageId = 'task-board' | 'overview' | 'source-board' | 'scheduled' | 'archive' | 'stats' | 'integrations';
 
 function builtinPageIcon(id: BuiltinPageId): IconName {
   switch (id) {
+    case 'task-board': return 'list-check-2';
     case 'overview': return 'compass-3';
     case 'source-board': return 'git-pull-request';
     case 'scheduled': return 'calendar-schedule';
@@ -56,6 +59,7 @@ const useAvailableSidebarPages = (enabled: boolean): readonly SidebarPage[] => {
   const isSourceBoardOpen = useUIStore((state) => state.isSourceBoardOpen);
   const isScheduledOpen = useUIStore((state) => state.isScheduledTasksDialogOpen);
   const isArchiveOpen = useUIStore((state) => state.isArchivePageOpen);
+  const isTaskBoardOpen = useUIStore((state) => state.isTaskBoardOpen);
   const isUsageOpen = useUIStore((state) => state.isUsageStatsPageOpen);
   const isIntegrationsCatalogOpen = useUIStore((state) => state.isIntegrationsCatalogOpen);
   const openGuestPageId = useUIStore((state) => state.openGuestPageId);
@@ -69,6 +73,9 @@ const useAvailableSidebarPages = (enabled: boolean): readonly SidebarPage[] => {
       { id, label, icon: builtinPageIcon(id), iconSrc: null, open, toggle: () => set(!open), shortcut }
     );
     const pages: SidebarPage[] = [];
+    if (!isVSCodeRuntime() && !isMobileSurfaceRuntime()) {
+      pages.push(builtin('task-board', t('taskBoard.title'), isTaskBoardOpen, (open) => ui().setTaskBoardOpen(open)));
+    }
     if (overviewAvailable) {
       pages.push(builtin('overview', t('overview.title'), isOverviewOpen, (open) => ui().setOverviewOpen(open), 'open_overview'));
     }
@@ -94,5 +101,5 @@ const useAvailableSidebarPages = (enabled: boolean): readonly SidebarPage[] => {
       });
     }
     return pages;
-  }, [enabled, enterpriseMode, guestPages, isArchiveOpen, isIntegrationsCatalogOpen, isOverviewOpen, isScheduledOpen, isSourceBoardOpen, isUsageOpen, openGuestPageId, overviewAvailable, t]);
+  }, [enabled, enterpriseMode, guestPages, isArchiveOpen, isIntegrationsCatalogOpen, isOverviewOpen, isScheduledOpen, isSourceBoardOpen, isTaskBoardOpen, isUsageOpen, openGuestPageId, overviewAvailable, t]);
 };

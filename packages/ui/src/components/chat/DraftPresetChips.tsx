@@ -225,7 +225,7 @@ const DraftPresetChipsContent: React.FC<DraftPresetChipsProps> = ({ onSubmit, cl
     const [isDragging, setIsDragging] = React.useState(false);
     const chipsRef = React.useRef<HTMLDivElement | null>(null);
     const [fitCount, setFitCount] = React.useState<number | null>(null);
-    const starters = React.useMemo(() => [...global, ...project], [global, project]);
+    const starters = React.useMemo(() => [...project, ...global], [global, project]);
 
     React.useLayoutEffect(() => {
         const chipsRow = chipsRef.current;
@@ -305,21 +305,21 @@ const DraftPresetChipsContent: React.FC<DraftPresetChipsProps> = ({ onSubmit, cl
             <div className="w-full min-w-0">
                 <div className={cn('mx-auto', className)}>
                 <div ref={chipsRef} className={cn('relative flex w-full items-center justify-center gap-1.5', isMobile ? 'flex-wrap' : 'flex-nowrap')}>
-                {global.length > 0 ? (
-                    <StarterGroup
-                        items={global}
-                        onSubmit={onSubmit}
-                        onRemove={(item) => removeStarter('global', item.ref)}
-                        hideRemove={isMobile}
-                        overflowedIds={overflowedIds}
-                    />
-                ) : null}
                 {project.length > 0 ? (
                     <StarterGroup
                         items={project}
                         onSubmit={onSubmit}
                         onRemove={(item) => removeStarter('project', item.ref)}
                         onToggleShared={(item) => (item.shared ? unshareStarter(item.ref) : shareStarter(item.ref))}
+                        hideRemove={isMobile}
+                        overflowedIds={overflowedIds}
+                    />
+                ) : null}
+                {global.length > 0 ? (
+                    <StarterGroup
+                        items={global}
+                        onSubmit={onSubmit}
+                        onRemove={(item) => removeStarter('global', item.ref)}
                         hideRemove={isMobile}
                         overflowedIds={overflowedIds}
                     />

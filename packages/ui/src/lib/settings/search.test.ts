@@ -32,6 +32,18 @@ const runtimeCtx = {
 };
 
 describe('settings search', () => {
+  test('local storage controls stay out of remote, mobile and extension search', () => {
+    const local = { ...runtimeCtx, isDesktop: true, isWeb: false, isDesktopLocalOrigin: true };
+    const found = (ctx: typeof runtimeCtx) => buildSettingsSearchResults({
+      query: 'restore', runtimeCtx: ctx, t, getPageTitle: (page) => page,
+    }).some((item) => item.id === 'storage.backup');
+    expect(found(local)).toBe(true);
+    expect(found(runtimeCtx)).toBe(false);
+    expect(found({ ...local, isMobile: true })).toBe(false);
+    expect(found({ ...local, isVSCode: true })).toBe(false);
+    expect(found({ ...local, isDesktopLocalOrigin: false })).toBe(false);
+  });
+
   test('finds the desktop activity switch on every Notifications page that has it', () => {
     for (const [context, expected] of [
       [runtimeCtx, true],

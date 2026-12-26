@@ -63,6 +63,7 @@ const loadRunOverview = () => import('@/components/multirun/RunOverview').then((
 const loadScheduledTasksDialog = () => import('@/components/session/ScheduledTasksDialog').then((m) => m.ScheduledTasksDialog);
 const loadArchiveView = () => import('@/components/views/ArchiveView').then((m) => m.ArchiveView);
 const loadIntegrationsCatalogView = () => import('@/components/views/IntegrationsCatalogView').then((m) => m.IntegrationsCatalogView);
+const loadTaskBoard = () => import('@/components/views/TaskBoard').then((m) => m.TaskBoard);
 const loadUsageStatsView = () => import('@/components/views/usage/UsageStatsView').then((m) => m.UsageStatsView);
 const loadSourceBoardView = () => import('@/components/sourceBoard/SourceBoardView').then((m) => m.SourceBoardView);
 const loadOverviewView = () => import('@/components/overview/OverviewView').then((m) => m.OverviewView);
@@ -114,6 +115,7 @@ export const MainLayout: React.FC = () => {
     const isScheduledTasksPageOpen = useUIStore((state) => state.isScheduledTasksDialogOpen);
     const isArchivePageOpen = useUIStore((state) => state.isArchivePageOpen);
     const isIntegrationsCatalogOpen = useUIStore((state) => state.isIntegrationsCatalogOpen);
+    const isTaskBoardOpen = useUIStore((state) => state.isTaskBoardOpen);
     const isUsageStatsPageOpen = useUIStore((state) => state.isUsageStatsPageOpen);
     const isSourceBoardOpen = useUIStore((state) => state.isSourceBoardOpen);
     const isOverviewOpen = useUIStore((state) => state.isOverviewOpen);
@@ -143,7 +145,7 @@ export const MainLayout: React.FC = () => {
     const { usesFramelessChrome, side } = useDesktopWindowControlsLayout();
     const settingsVisible = Boolean(isSettingsDialogOpen && SettingsWindow);
     const controlsAtEnd = usesFramelessChrome && side !== getInlineStartSide(direction);
-    const isSurfacePageOpen = isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
+    const isSurfacePageOpen = isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isTaskBoardOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
     const mainRef = React.useRef<HTMLElement | null>(null);
     const pinChatWidth = usePinWidthThroughLayoutAnimation();
     React.useEffect(() => {
@@ -232,6 +234,11 @@ export const MainLayout: React.FC = () => {
                                                         <ErrorBoundary><OnDemand needed={isScheduledTasksPageOpen} load={loadScheduledTasksDialog} onFailure={closeMainSurfaces} /></ErrorBoundary>
                                                         <ErrorBoundary><OnDemand needed={isArchivePageOpen} load={loadArchiveView} onFailure={closeMainSurfaces} /></ErrorBoundary>
                                                         <ErrorBoundary><OnDemand needed={isIntegrationsCatalogOpen} load={loadIntegrationsCatalogView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        {isTaskBoardOpen && (
+                                                            <div className="absolute inset-0 z-10 bg-background">
+                                                                <ErrorBoundary><OnDemand needed load={loadTaskBoard} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                            </div>
+                                                        )}
                                                         {isUsageStatsPageOpen && (
                                                             <div className="absolute inset-0 z-10 bg-background">
                                                                 <ErrorBoundary><OnDemand needed load={loadUsageStatsView} onFailure={closeMainSurfaces} /></ErrorBoundary>

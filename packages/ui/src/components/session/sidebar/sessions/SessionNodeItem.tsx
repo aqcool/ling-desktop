@@ -341,7 +341,7 @@ function SessionNodeItemComponent(props: SessionNodeItemProps): React.ReactNode 
       title={sessionTitle}
       titleMark={isTwoLineRow && leadAvatar ? <SessionLeadSlot sessionId={session.id} avatar={leadAvatar} chevron={null} alwaysShowActions={alwaysShowActions} /> : null}
       titleClassName={isRowSelected || (isHighlighted && !repeat)
-        ? 'text-interactive-selection-foreground'
+        ? 'font-medium text-interactive-selection-foreground'
         : isHighlighted
           ? 'text-foreground'
           : showUnreadStatus || hasPendingPermission || hasPendingForm
@@ -355,7 +355,7 @@ function SessionNodeItemComponent(props: SessionNodeItemProps): React.ReactNode 
         {remoteOwner ? <HubOwnedMark hub={remoteOwner.hubLabel} /> : null}
         {archivedBucket ? null : <FolderGoneMark directory={session.directory} />}
       </>}
-      timeSlot={showActivityDuration && !waitingOnUser
+      timeSlot={!repeat && showActivityDuration && !waitingOnUser
         ? <SessionActivityDuration sessionId={session.id} running={isStreaming} className="typography-micro" />
         : null}
       directoryIndicator={!archivedBucket && sessionDirectory && renderContext !== 'project' ? <DirectoryActionIndicator directory={sessionDirectory} /> : null}

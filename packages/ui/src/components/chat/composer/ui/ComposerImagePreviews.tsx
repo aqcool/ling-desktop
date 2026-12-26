@@ -19,12 +19,12 @@ export function ComposerImagePreviews({ images, onOpen, editor }: ComposerImageP
     };
 
     return (
-        <div className="relative z-10 flex shrink-0 gap-2 overflow-x-auto px-3 pt-3 pb-0.5">
+        <div className="relative z-10 flex shrink-0 gap-2.5 overflow-x-auto px-3 pt-3 pb-1">
             {images.map(({ filename, dataUrl }, index) => (
                 <div key={filename} className="group/image relative size-30 shrink-0 max-sm:size-20">
                     <button
                         type="button"
-                        className="oc-raised relative block size-full cursor-zoom-in overflow-hidden rounded-xl bg-muted hover:brightness-90 focus-visible:brightness-90"
+                        className="oc-raised relative block size-full cursor-zoom-in overflow-hidden rounded-xl bg-muted ring-1 ring-border/60 hover:brightness-90 focus-visible:ring-2 focus-visible:ring-ring"
                         title={filename}
                         aria-label={`[${index + 1}] ${filename}`}
                         onMouseDown={(event) => event.preventDefault()}

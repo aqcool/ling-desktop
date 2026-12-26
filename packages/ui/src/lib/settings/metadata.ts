@@ -29,6 +29,7 @@ export type SettingsPageSlug =
   | 'voice'
   | 'tunnel'
   | 'isolated-spaces'
+  | 'storage'
   | 'about'
   | 'integrations'
   | 'extensions'
@@ -44,6 +45,7 @@ export interface SettingsRuntimeContext {
   isVSCode: boolean;
   isWeb: boolean;
   isDesktop: boolean;
+  isDesktopLocalOrigin?: boolean;
   isMobile: boolean;
   routingAvailable: boolean;
   enterpriseMode: boolean;
@@ -239,6 +241,7 @@ export const SETTINGS_PAGE_METADATA: readonly SettingsPageMeta[] = [
     keywords: ['isolated', 'space', 'spaces', 'container', 'docker', 'colima', 'sandbox', 'disk', 'clean up', 'image'],
     isAvailable: (ctx) => !ctx.isVSCode && isIsolatedSpacesPageVisible(),
   },
+  { slug: 'storage', title: 'Data and storage', group: 'general', kind: 'single', keywords: ['backup', 'restore', 'cache', 'data folder', 'storage'], isAvailable: (ctx) => ctx.isDesktop && !!ctx.isDesktopLocalOrigin && !ctx.isMobile && !ctx.isVSCode },
   { slug: 'about', title: 'About', group: 'general', kind: 'single', keywords: ['about', 'version', 'updates', 'release', 'changelog', 'github', 'feedback', 'issues'], isAvailable: (ctx) => !ctx.isVSCode },
   { slug: 'integrations', title: 'Integrations', group: 'general', kind: 'single', keywords: ['integration', 'connect', 'oauth', 'github', 'linear', 'extension', 'claude', 'plugin'], isAvailable: (ctx) => !ctx.isVSCode },
   {
@@ -351,6 +354,8 @@ export function getSettingsNavIcon(slug: SettingsPageSlug): IconName | null {
       return 'home-office';
     case 'isolated-spaces':
       return 'instance';
+    case 'storage':
+      return 'hard-drive-2';
     case 'about':
       return 'information';
     case 'home':

@@ -58,6 +58,7 @@ import { ExtensionsPage } from '@/components/sections/extensions/ExtensionsPage'
 import type { LingSection } from '@/components/sections/ling/types';
 import { LingPage } from '@/components/sections/ling/LingPage';
 import { useSettingsSearchAvailability } from '@/lib/settings/search-availability';
+import { DataStorageSettings } from '@/components/sections/ling/DataStorageSettings';
 import { AboutSettings } from '@/components/sections/ling/AboutSettings';
 import { SettingsPageLayout } from '@/components/sections/shared/SettingsPageLayout';
 import { SettingsLayoutContext } from '@/components/sections/shared/settingsLayoutContext';
@@ -119,7 +120,7 @@ const pageOrder: SettingsPageSlug[] = [
   'integrations',
   'extensions',
   'usage',
-  'about',
+  'storage', 'about',
   'projects',
   'remote-instances',
   'tunnel',
@@ -570,12 +571,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
         return <WebSearchPage />;
       case 'usage':
         return <UsagePage />;
+      case 'storage':
+        return <SettingsPageLayout title={t('settings.storage.title')} showSaveStatus={false} namedBySidebar><DataStorageSettings /></SettingsPageLayout>;
       case 'about':
-        return (
-          <SettingsPageLayout title={t('settings.page.about.title')} showSaveStatus={false} namedBySidebar>
-            <AboutSettings />
-          </SettingsPageLayout>
-        );
+        return <SettingsPageLayout title={t('settings.page.about.title')} showSaveStatus={false} namedBySidebar><AboutSettings /></SettingsPageLayout>;
       case 'magic-prompts':
         return <MagicPromptsPage />;
       case 'snippets':

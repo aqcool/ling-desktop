@@ -52,9 +52,26 @@ const describeTool = (described: ToolDescription | null, currentDirectory: strin
     }
 };
 
-export const toolDisplayName = (toolName: string, t: DescriptionTranslate): string => (
-    isTodoWriteTool(toolName) ? t('chat.workStatus.section.tasks') : getToolMetadata(toolName).displayName
-);
+export const toolDisplayName = (toolName: string, t: DescriptionTranslate): string => {
+    if (isTodoWriteTool(toolName)) return t('chat.workStatus.section.tasks');
+    if (toolName.includes('.')) return getToolMetadata(toolName).displayName;
+    switch (normalizeToolName(toolName)) {
+        case 'read': return t('chat.toolName.read');
+        case 'write': return t('chat.toolName.write');
+        case 'edit': return t('chat.toolName.edit');
+        case 'patch': return t('chat.toolName.patch');
+        case 'shell': return t('chat.toolName.shell');
+        case 'grep': return t('chat.toolName.grep');
+        case 'glob': return t('chat.toolName.glob');
+        case 'question': return t('chat.toolName.question');
+        case 'execute': return t('chat.toolName.execute');
+        case 'subagent': return t('chat.toolName.subagent');
+        case 'webfetch': return t('chat.toolName.webfetch');
+        case 'websearch': return t('chat.toolName.websearch');
+        case 'skill': return t('chat.toolName.skill');
+        default: return getToolMetadata(toolName).displayName;
+    }
+};
 
 export const getToolDescription = (part: ToolPartType, state: ToolStateUnion, currentDirectory: string, t: DescriptionTranslate, namespace?: string): string => {
     const stateWithData = state as ToolStateWithMetadata;

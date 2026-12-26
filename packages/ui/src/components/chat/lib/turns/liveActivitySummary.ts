@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { getRelativeFilePath, normalizeFilePath, toAbsoluteFilePath } from '@/lib/path-utils';
 import { isFileChangeTool, isPatchTool } from '@/lib/opencode/tools';
-import type { ChatMessageEntry } from './types';
+import type { ChatMessageEntry, TurnChangedFile } from './types';
 
 const patchTextSchema = z.string().regex(/\S/);
 const patchSchema = z.union([patchTextSchema, z.object({ patch: patchTextSchema }).transform((value) => value.patch)]);
@@ -32,6 +32,7 @@ const inputSchema = z.object({
 });
 
 interface TurnFileChange {
+    status?: TurnChangedFile['status'];
     path: string;
     additions?: number;
     deletions?: number;
@@ -79,6 +80,7 @@ function countPatch(patch: string | undefined): { additions: number; deletions: 
 }
 
 interface FileChangeRecord {
+    status?: TurnChangedFile['status'];
     path: string;
     additions: number;
     deletions: number;
@@ -165,6 +167,9 @@ export function summarizeLiveActivity(messages: readonly ChatMessageEntry[]): Li
                 } else if (file.movePath) {
                     record.path = getRelativeFilePath(canonical, root);
                 }
+                if (file.status === 'deleted' || file.type === 'delete') record.status = 'deleted';
+                else if (file.status === 'added' || file.type === 'add') record.status = record.status === 'deleted' ? 'modified' : 'added';
+                else if ((file.status === 'modified' || file.type === 'update') && record.status !== 'added') record.status = 'modified';
                 changedFiles.set(key, record);
                 callRecords.push(record);
                 if (!stats) {
@@ -197,8 +202,10 @@ export function summarizeLiveActivity(messages: readonly ChatMessageEntry[]): Li
         }
     }
     summary.files = changedFiles.size;
-    summary.changedFiles = Array.from(changedFiles.values(), (record) => record.complete
-        ? { path: record.path, additions: record.additions, deletions: record.deletions }
-        : { path: record.path });
+    summary.changedFiles = Array.from(changedFiles.values(), (record) => ({
+        path: record.path,
+        ...(record.status && { status: record.status }),
+        ...(record.complete && { additions: record.additions, deletions: record.deletions }),
+    }));
     return summary;
 }

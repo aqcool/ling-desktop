@@ -6,6 +6,7 @@ export const isChatCoveredByPage = (state: UIStore): boolean => state.runOvervie
   state.isScheduledTasksDialogOpen
   || state.isArchivePageOpen
   || state.isIntegrationsCatalogOpen
+  || state.isTaskBoardOpen
   || state.isUsageStatsPageOpen
   || state.isSourceBoardOpen
   || state.isOverviewOpen
@@ -40,6 +41,7 @@ export const createNavigationActions: UIStoreSlice<
   | 'setScheduledTasksDialogOpen'
   | 'setArchivePageOpen'
   | 'setIntegrationsCatalogOpen'
+  | 'setTaskBoardOpen'
   | 'setUsageStatsPageOpen'
   | 'setSourceBoardOpen'
   | 'setOverviewOpen'
@@ -180,7 +182,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isScheduledTasksDialogOpen: true, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isScheduledTasksDialogOpen: true, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -190,7 +192,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isArchivePageOpen: true, archivePageOpenCount: get().archivePageOpenCount + 1, isUsageStatsPageOpen: false, isIntegrationsCatalogOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isArchivePageOpen: true, archivePageOpenCount: get().archivePageOpenCount + 1, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isIntegrationsCatalogOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -200,7 +202,17 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isIntegrationsCatalogOpen: true, isArchivePageOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isIntegrationsCatalogOpen: true, isArchivePageOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+    });
+  },
+
+  setTaskBoardOpen: (open) => {
+    if (!open) {
+      set({ isTaskBoardOpen: false });
+      return;
+    }
+    guardGuestPageLeave(() => {
+      set({ isTaskBoardOpen: true, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -210,7 +222,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isUsageStatsPageOpen: true, isSourceBoardOpen: false, isOverviewOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isUsageStatsPageOpen: true, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -220,7 +232,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isSourceBoardOpen: true, isOverviewOpen: false, isUsageStatsPageOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isSourceBoardOpen: true, isOverviewOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -231,7 +243,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ isOverviewOpen: true, isSourceBoardOpen: false, isUsageStatsPageOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
+      set({ isOverviewOpen: true, isSourceBoardOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isScheduledTasksDialogOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -241,7 +253,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ worktreesPageProjectId: projectId, spacesPageProjectId: null, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, runOverviewKey: null, openGuestPageId: null });
+      set({ worktreesPageProjectId: projectId, spacesPageProjectId: null, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -251,7 +263,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ spacesPageProjectId: projectId, worktreesPageProjectId: null, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, runOverviewKey: null, openGuestPageId: null });
+      set({ spacesPageProjectId: projectId, worktreesPageProjectId: null, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, runOverviewKey: null, openGuestPageId: null });
     });
   },
 
@@ -259,7 +271,7 @@ export const createNavigationActions: UIStoreSlice<
     const current = get().openGuestPageId;
     if (current === id) return;
     const apply = () => {
-      set(id ? { openGuestPageId: id, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null }
+      set(id ? { openGuestPageId: id, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, runOverviewKey: null }
         : { openGuestPageId: null });
     };
     if (current !== null) {
@@ -279,7 +291,7 @@ export const createNavigationActions: UIStoreSlice<
 
   closeMainSurfaces: () => {
     const state = get();
-    if (!state.isScheduledTasksDialogOpen && !state.isArchivePageOpen && !state.isIntegrationsCatalogOpen && !state.isUsageStatsPageOpen && !state.isSourceBoardOpen && !state.isOverviewOpen && !state.worktreesPageProjectId && !state.spacesPageProjectId && !state.runOverviewKey && !state.openGuestPageId) {
+    if (!state.isScheduledTasksDialogOpen && !state.isArchivePageOpen && !state.isIntegrationsCatalogOpen && !state.isTaskBoardOpen && !state.isUsageStatsPageOpen && !state.isSourceBoardOpen && !state.isOverviewOpen && !state.worktreesPageProjectId && !state.spacesPageProjectId && !state.runOverviewKey && !state.openGuestPageId) {
       return;
     }
     const apply = () => {
@@ -287,7 +299,7 @@ export const createNavigationActions: UIStoreSlice<
         isScheduledTasksDialogOpen: false,
         isArchivePageOpen: false,
         isIntegrationsCatalogOpen: false,
-        isUsageStatsPageOpen: false,
+        isUsageStatsPageOpen: false, isTaskBoardOpen: false,
         isSourceBoardOpen: false,
         isOverviewOpen: false,
         worktreesPageProjectId: null,
@@ -382,7 +394,7 @@ export const createNavigationActions: UIStoreSlice<
       return;
     }
     guardGuestPageLeave(() => {
-      set({ runOverviewKey: runKey, isSessionSwitcherOpen: false, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, openGuestPageId: null });
+      set({ runOverviewKey: runKey, isSessionSwitcherOpen: false, isScheduledTasksDialogOpen: false, isArchivePageOpen: false, isIntegrationsCatalogOpen: false, isUsageStatsPageOpen: false, isTaskBoardOpen: false, isSourceBoardOpen: false, isOverviewOpen: false, worktreesPageProjectId: null, spacesPageProjectId: null, openGuestPageId: null });
     });
   },
 

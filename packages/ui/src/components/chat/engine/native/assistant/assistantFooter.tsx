@@ -6,7 +6,7 @@ import { turnActionClass } from '../../../message/turnActions';
 import { TURN_ACTION_GROUP_CLASS } from '../../../message/body/AssistantTurnFooter';
 import { MESSAGE_FOOTER_CONTAINER_STYLE } from '../../../message/body/messageBodyStyles';
 import {
-    getDisplayFileName, CHANGED_FILE_CHIP_BUTTON_CLASS_NAME,
+    changeBadges, getDisplayFileName, CHANGED_FILE_CHIP_BUTTON_CLASS_NAME,
     CHANGED_FILE_CHIP_CLASS_NAME, CHANGED_FILE_CHIP_HOVER_CLASS_NAME, CHANGED_FILE_CHIP_LIMIT, CHANGED_FILE_CHIP_STYLE,
 } from '../../../message/body/changedFileChip';
 import { createAssistantFacts } from './assistantFacts';
@@ -43,6 +43,12 @@ function fileChip(file: TurnChangedFile, interactive: boolean, context: NativeCo
     const name = el('span', 'max-w-52 truncate text-foreground/80', { title: file.file });
     name.textContent = getDisplayFileName(file.file);
     pill.append(icon, name);
+    if (file.status) {
+        const badge = changeBadges[file.status];
+        const mark = el('span', cn('typography-micro font-medium', badge.color), { title: context.i18n.t(badge.label) });
+        mark.textContent = badge.mark;
+        pill.append(mark);
+    }
     if (file.additions !== undefined && file.deletions !== undefined) {
         const counts = el('span', 'inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap tabular-nums typography-meta');
         const added = el('span', 'text-[var(--status-success)]');
@@ -175,5 +181,5 @@ export function createNativeAssistantFooter(touchActions: boolean) {
 }
 
 function sameFile(a: TurnChangedFile, b: TurnChangedFile) {
-    return a.file === b.file && a.additions === b.additions && a.deletions === b.deletions && a.inTurnDiff === b.inTurnDiff;
+    return a.file === b.file && a.status === b.status && a.additions === b.additions && a.deletions === b.deletions && a.inTurnDiff === b.inTurnDiff;
 }

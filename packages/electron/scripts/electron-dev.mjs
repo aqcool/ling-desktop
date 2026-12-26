@@ -334,6 +334,12 @@ async function main() {
       process.env.LING_DATA_DIR = shellEnv.LING_DATA_DIR;
     }
     configureDevDataDir(process.env, false);
+    const { prepareDesktopData } = await import('../desktop-data.mjs');
+    await prepareDesktopData({
+      directory: process.env.LING_DATA_DIR, hmr: true,
+      appData: process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : process.env.APPDATA || process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
+      version: JSON.parse(fs.readFileSync(path.join(electronDir, 'package.json'), 'utf8')).version,
+    });
     if (cleaning) return;
     devServer = spawnProcess('node', ['./scripts/dev-web-hmr.mjs'], {
       env: {

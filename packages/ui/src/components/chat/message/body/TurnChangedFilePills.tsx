@@ -13,22 +13,27 @@ import { hasTextSelectionInside } from '@/lib/textSelection';
 import { DiffCount } from '@/components/ui/diff-count';
 import { useKeepFocusedElementInView } from '@/hooks/useKeepFocusedElementInView';
 import {
-    getDisplayFileName, CHANGED_FILE_CHIP_BUTTON_CLASS_NAME, CHANGED_FILE_CHIP_CLASS_NAME,
+    changeBadges, getDisplayFileName, CHANGED_FILE_CHIP_BUTTON_CLASS_NAME, CHANGED_FILE_CHIP_CLASS_NAME,
     CHANGED_FILE_CHIP_HOVER_CLASS_NAME, CHANGED_FILE_CHIP_LIMIT, CHANGED_FILE_CHIP_STYLE,
 } from './changedFileChip';
 
-const TurnChangedFileChipContent = React.memo(({ file, interactive = false }: { file: TurnChangedFile; interactive?: boolean }) => (
-    <span
-        className={cn(CHANGED_FILE_CHIP_CLASS_NAME, interactive && CHANGED_FILE_CHIP_HOVER_CLASS_NAME)}
-        style={CHANGED_FILE_CHIP_STYLE}
-    >
-        <FileTypeIcon filePath={file.file} className="h-3.5 w-3.5 flex-shrink-0" />
-        <span className="max-w-52 truncate text-foreground/80" title={file.file}>{getDisplayFileName(file.file)}</span>
-        {file.additions !== undefined && file.deletions !== undefined ? (
-            <DiffCount added={file.additions} removed={file.deletions} className="typography-meta" />
-        ) : null}
-    </span>
-));
+const TurnChangedFileChipContent = React.memo(({ file, interactive = false }: { file: TurnChangedFile; interactive?: boolean }) => {
+    const { t } = useI18n();
+    const badge = file.status && changeBadges[file.status];
+    return (
+        <span
+            className={cn(CHANGED_FILE_CHIP_CLASS_NAME, interactive && CHANGED_FILE_CHIP_HOVER_CLASS_NAME)}
+            style={CHANGED_FILE_CHIP_STYLE}
+        >
+            <FileTypeIcon filePath={file.file} className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="max-w-52 truncate text-foreground/80" title={file.file}>{getDisplayFileName(file.file)}</span>
+            {badge && <span className={cn('typography-micro font-medium', badge.color)} title={t(badge.label)}>{badge.mark}</span>}
+            {file.additions !== undefined && file.deletions !== undefined ? (
+                <DiffCount added={file.additions} removed={file.deletions} className="typography-meta" />
+            ) : null}
+        </span>
+    );
+});
 
 const TurnChangedFilePillButton = React.memo(({
     file,

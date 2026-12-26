@@ -28,6 +28,7 @@ export interface TurnActivityRecord extends TurnPartRecord {
 }
 
 export interface TurnChangedFile {
+    status?: 'added' | 'deleted' | 'modified';
     file: string;
     additions?: number;
     deletions?: number;

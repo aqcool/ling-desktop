@@ -53,6 +53,19 @@ export function WorkStatusToolCallsSection(props: Props) {
   useReportWorkStatusPresence('toolCalls', parts.length > 0);
   if (!parts.length) return null;
 
+  const completed = new Map<string, number>();
+  let failures = 0;
+  let current: ToolPart | undefined;
+  for (const part of parts) {
+    const status = part.state.status;
+    if (status === 'error') failures++;
+    if (!running && status === 'completed') {
+      const name = toolDisplayName(part.tool, t);
+      completed.set(name, (completed.get(name) ?? 0) + 1);
+    }
+    if (running && (status === 'running' || (status === 'pending' && current?.state.status !== 'running'))) current = part;
+  }
+  const summary = [...completed].sort((a, b) => b[1] - a[1]).map(([name, count]) => name + ' × ' + count).join(' · ');
   const rows = (items: ToolPart[]) => (
     <ol className="px-1 [&>li:last-child>span:first-child]:hidden">
       {items.map((part) => <CallRow key={part.id} part={part} directory={props.directory ?? ''} running={running} />)}
@@ -63,8 +76,13 @@ export function WorkStatusToolCallsSection(props: Props) {
       id="toolCalls"
       icon="tools"
       title={t('contextSidebar.breakdown.toolCalls') + ' ' + parts.length}
-      summary={<Elapsed total start={start} end={end} live={running} />}
-      collapsedContent={running ? rows(parts.filter(part => part.state.status === 'running' || part.state.status === 'pending').slice(-1)) : null}
+      summary={<>
+        {failures > 0 && <span className="me-2 text-[var(--status-error)]">{t('gitView.operation.state.failed')} {failures}</span>}
+        <Elapsed total start={start} end={end} live={running} />
+      </>}
+      collapsedContent={current ? rows([current]) : summary ? (
+        <p className="truncate px-1 py-0.5 typography-meta text-muted-foreground" title={summary}>{summary}</p>
+      ) : null}
     >
       <ScrollableOverlay outerClassName="max-h-72" disableHorizontal>{rows(parts)}</ScrollableOverlay>
     </WorkStatusCollapsibleSection>

@@ -1,3 +1,9 @@
+export const changeBadges = {
+    added: { mark: 'A', label: 'diffView.change.new', color: 'text-[var(--status-success)]' },
+    deleted: { mark: 'D', label: 'diffView.change.deleted', color: 'text-[var(--status-error)]' },
+    modified: { mark: 'M', label: 'diffView.change.modified', color: 'text-[var(--status-info)]' },
+} as const;
+
 export const getDisplayFileName = (file: string): string => {
     const normalized = file.replace(/\\/g, '/');
     const segments = normalized.split('/').filter(Boolean);

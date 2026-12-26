@@ -1,7 +1,8 @@
 import type { TurnActivityRecord } from '../../../lib/turns/types';
 import { isSkillTool } from '@/lib/opencode/tools';
 import { getRelativeFilePath } from '@/lib/path-utils';
-import { isImageFile, getToolMetadata } from '@/lib/toolHelpers';
+import { isImageFile } from '@/lib/toolHelpers';
+import { toolDisplayName } from '../../../message/parts/toolRow/toolDescriptions';
 import { getExternalFaviconUrl } from '@/lib/url';
 import { openSkillSettings } from '@/components/sections/skills/openSkillSettings';
 import { isSkillFilePath } from '../../../work-status/loadedSkills';
@@ -155,7 +156,7 @@ export function createStaticToolRow(input: StaticToolRowInput, context: NativeCo
     const update = ({ toolName, activities, animateTailText: animate }: StaticToolRowInput, next: NativeContext) => {
         const firstPart = activities[0]?.part;
         const presentation = firstPart?.type === 'tool' ? next.toolRows?.resolvePresentation(firstPart.tool) ?? null : null;
-        const displayName = presentation?.name ?? getToolMetadata(toolName).displayName;
+        const displayName = presentation?.name ?? toolDisplayName(toolName, next.i18n.t);
         icon.update(toolName, presentation, next.islands);
         const running = activities.filter(isActivityRunning);
         const awaiting = next.toolRows?.callsAwaitingPermission;

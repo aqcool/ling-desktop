@@ -113,7 +113,7 @@ const ProjectHeaderIdentity: React.FC<ProjectHeaderIdentityProps> = ({
           <Icon name="folder" className={cn('h-3.5 w-3.5 text-muted-foreground', iconVisibilityClassName)} style={iconColor ? { color: iconColor } : undefined} />
         )}
       </span>
-      <span className={cn('truncate font-medium text-foreground typography-ui-label', labelClassName)}>{projectLabel}</span>
+      <span className={cn('truncate font-semibold text-foreground typography-ui-label', labelClassName)}>{projectLabel}</span>
       <ProjectMachineMark directory={projectDirectory} className={machineClassName} />
       {hasCollapseControl && keepIconWithCollapse ? (
         <Icon

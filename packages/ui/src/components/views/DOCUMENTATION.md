@@ -9,6 +9,15 @@ stores own durable state and shared caches.
 
 ## Invariants
 
+### Task overview
+
+The desktop and web task list reads the global session index. Live requests
+take precedence over activity and the last outcome. Children appear while
+active or waiting. Only a live session doing its own work offers Stop. A
+parent can also be active because its child is working. Opening the turn diff
+or a question waits for the target session's selection callback because
+admission may first ask for folder trust.
+
 ### Archive loading and admission
 
 - Archive selectors depend on archived membership and parent titles. Subscribing

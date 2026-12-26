@@ -18,6 +18,7 @@ import {
   deferAppEventsUntilMainLoads,
   isDev,
   recordEarlyStartupMark,
+  settingsFilePath,
   shellEnvironmentProbeDelaysWindow,
   shouldStartInBackground,
   startShellEnvironmentProbe,
@@ -131,6 +132,10 @@ app.whenReady().then(async () => {
     }
     configureDevDataDir(process.env, false);
   }
+  const { prepareDesktopData, registerDesktopData } = await import('./desktop-data.mjs');
+  const directory = path.dirname(settingsFilePath());
+  if (!app.isPackaged && hmrStartFile) await registerDesktopData(directory);
+  else await prepareDesktopData({ directory, version: app.getVersion(), packaged: app.isPackaged, appData: app.getPath('appData') });
   return import('./main.mjs');
 }).catch((error) => {
   console.error('[electron] startup failed before the main module loaded:', error);

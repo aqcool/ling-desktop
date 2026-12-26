@@ -257,9 +257,9 @@ test('completed answer includes duration, action buttons and native file pills',
     const value = { ...assistant(), turnGroupingContext: {
         ...turn, earlierAssistantText: ['Previous step.'],
         changedFiles: [
-            { file: 'src/a.ts', additions: 3, deletions: 1 },
-            { file: 'src/b.ts', inTurnDiff: false },
-            { file: 'src/c.ts' }, { file: 'src/d.ts' }, { file: 'src/e.ts' },
+            { file: 'src/a.ts', additions: 3, deletions: 1, status: 'modified' as const },
+            { file: 'src/b.ts', inTurnDiff: false, status: 'deleted' as const },
+            { file: 'src/c.ts', status: 'added' as const }, { file: 'src/d.ts' }, { file: 'src/e.ts' },
         ],
     } };
     const { react, native, hub } = await draw(value);

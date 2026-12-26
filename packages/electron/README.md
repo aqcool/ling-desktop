@@ -372,6 +372,10 @@ bun run electron:dev
 
 Unpackaged desktop and its HMR server default to `~/.config/ling-dev` for ling data. An explicit `LING_DATA_DIR` takes precedence. OpenCode's own data is unchanged. The existing custom-data-directory migration copies projects, themes and speech models when they are absent from the new directory; it does not copy `settings.json`.
 
+In local desktop settings, Data and storage opens the effective folder and shows settings, local OpenCode database, draft attachment and browser cache sizes. The cache action clears the Electron HTTP cache. Backups cover `settings.json`, `preferences.json` and `project-identities.json`. Keep the private `.desktop-backups` folder with its parent. Snapshots can include sensitive configuration. OpenCode history, attachments and machine credentials in `nodes` stay in their original stores.
+
+Development builds can use the installed folder, use a separate folder, or copy the installed settings to a fresh development folder. The choice lives in `~/.config/ling-desktop-dev-mode.json`. An existing `ling-dev` symlink stays in place. With that link, separate mode uses `ling-dev-local`. A directory switch or restore takes effect on a full launch. With HMR, stop and start `bun run electron:dev` so its server reopens the same files as the window.
+
 The HMR launcher starts the Electron splash while it resolves the login-shell environment and starts the dev server. It passes the resolved data directory through a temporary start file after the API is healthy. Electron waits for that file before loading main, so its settings and the HMR server use the same directory without racing an in-process fallback server.
 
 The Electron workspace package trusts Electron's install script so `bun install` downloads the platform runtime in fresh checkouts and worktrees.

@@ -100,7 +100,7 @@ export function useComposerControls({
 
     const waitingForOpenCode = useOpenCodeStartupStore((state) => state.waitingSends > 0);
 
-    const footerGapClass = 'gap-x-1.5 gap-y-0';
+    const footerGapClass = 'gap-x-2 gap-y-1';
 
     const footerPaddingClass = isMobile ? 'px-1.5 py-1.5' : (isVSCode ? 'px-1.5 py-1' : 'px-2.5 py-1.5');
 

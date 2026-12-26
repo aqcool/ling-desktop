@@ -423,6 +423,7 @@ export const Header: React.FC = () => {
   const isScheduledSurfaceOpen = useUIStore((state) => state.isScheduledTasksDialogOpen);
   const isArchiveSurfaceOpen = useUIStore((state) => state.isArchivePageOpen);
   const isIntegrationsCatalogSurfaceOpen = useUIStore((state) => state.isIntegrationsCatalogOpen);
+  const isTaskBoardOpen = useUIStore((state) => state.isTaskBoardOpen);
   const isUsageStatsSurfaceOpen = useUIStore((state) => state.isUsageStatsPageOpen);
   const isSourceBoardSurfaceOpen = useUIStore((state) => state.isSourceBoardOpen);
   const isOverviewSurfaceOpen = useUIStore((state) => state.isOverviewOpen);
@@ -447,9 +448,8 @@ export const Header: React.FC = () => {
     if (isIntegrationsCatalogSurfaceOpen) {
       return { title: t('integrationsCatalog.page.title'), subtitle: null };
     }
-    if (isUsageStatsSurfaceOpen) {
-      return { title: t('usageStats.title'), subtitle: null };
-    }
+    if (isTaskBoardOpen) return { title: t('taskBoard.title'), subtitle: null };
+    if (isUsageStatsSurfaceOpen) return { title: t('usageStats.title'), subtitle: null };
     if (isSourceBoardSurfaceOpen) {
       return { title: t('sourceBoard.title'), subtitle: null };
     }
@@ -469,7 +469,7 @@ export const Header: React.FC = () => {
       return { title: overviewRunTitle ?? t('multirun.overview.headerTitle'), subtitle: t('multirun.overview.headerTitle') };
     }
     return null;
-  }, [guestPage, isArchiveSurfaceOpen, isIntegrationsCatalogSurfaceOpen, overviewRunTitle, runOverviewKey, isScheduledSurfaceOpen, isSourceBoardSurfaceOpen, isOverviewSurfaceOpen, isUsageStatsSurfaceOpen, spacesSurfaceProjectId, surfaceProjectLabel, t, worktreesSurfaceProjectId]);
+  }, [guestPage, isArchiveSurfaceOpen, isIntegrationsCatalogSurfaceOpen, overviewRunTitle, runOverviewKey, isScheduledSurfaceOpen, isSourceBoardSurfaceOpen, isOverviewSurfaceOpen, isTaskBoardOpen, isUsageStatsSurfaceOpen, spacesSurfaceProjectId, surfaceProjectLabel, t, worktreesSurfaceProjectId]);
 
 
   const handleOpenDraftMiniChat = React.useCallback(() => {

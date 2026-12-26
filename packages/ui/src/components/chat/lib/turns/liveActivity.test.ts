@@ -290,6 +290,7 @@ describe('live activity report', () => {
             ],
         } })])]);
         expect(result).toMatchObject({ files: 3, additions: 5, deletions: 2, hasCompleteDiff: true });
+        expect(result.changedFiles.map((file) => file.status)).toEqual(['modified', 'deleted', 'added']);
     });
 
     test('a rename preserves the identity of a file already edited in the turn', () => {

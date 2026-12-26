@@ -4,6 +4,9 @@ import { canSetWindowTransparency } from '@/lib/windowTransparency';
 import type { SettingsSearchItem } from './search';
 
 export const DESKTOP_APP_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
+  { id: 'storage.folder', page: 'storage', titleKey: 'settings.storage.mode', keywords: ['share', 'copy', '独立', '共享', '复制'] },
+  { id: 'storage.backup', page: 'storage', titleKey: 'settings.storage.backup', descriptionKey: 'settings.storage.scope', keywords: ['restore', '恢复'] },
+  { id: 'storage.cache', page: 'storage', titleKey: 'contextPanel.browser.clearCache', keywords: ['disk', 'storage'] },
   {
     id: 'appearance.window',
     page: 'appearance',

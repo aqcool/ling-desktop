@@ -85,6 +85,7 @@ import { projectActionsI18n } from './project-actions.i18n';
 import { gitIdentityEditorI18n } from './git-identity-editor.i18n';
 import { environmentI18n } from './environment.i18n';
 import { projectRepositoryI18n } from './project-repository.i18n';
+import { workspaceI18n } from './workspace.i18n';
 import { providersI18n } from './providers.i18n';
 import { mcpGridI18n } from './mcp-grid.i18n';
 import { pluginsGridI18n } from './plugins-grid.i18n';
@@ -337,6 +338,7 @@ export const dict: Record<I18nKey, string> = {
   ...gitIdentityEditorI18n['pt-BR'],
   ...environmentI18n['pt-BR'],
   ...projectRepositoryI18n['pt-BR'],
+  ...workspaceI18n['pt-BR'],
   ...providersI18n['pt-BR'],
   ...mcpGridI18n['pt-BR'],
   ...pluginsGridI18n['pt-BR'],
