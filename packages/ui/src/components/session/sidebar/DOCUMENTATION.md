@@ -678,7 +678,7 @@ unchanged so ordinary session updates do not invalidate project sections.
   their rows: the run's mark in the slot; the title; the lanes' model logos,
   then the lanes' state (aggregated by `useCollapsedSessionActivityState`). It opens to its lanes everywhere, zones included
   (`runExpansionKey`, same `expandedParents` store), as one-line session rows
-  one level deeper; search forces it open. With Detailed rows it follows the
+  one level deeper. With Detailed rows it follows the
   two-line rows (`detailed`): no slot, the state on the right, the run's mark
   and lane count on the second line, the chevron over its first icon on hover.
   Its hover actions are Done (every lane and what the lanes started, past
@@ -914,7 +914,7 @@ opens the sections manager beside the sidebar and a second click closes it
 the order, each section's
 visibility, the "Also in projects" chip on Pinned (`keepPinnedInPlace`,
 `sidebarKeepPinnedInPlace`, on by default) and on In work (`keepWorkInPlace`,
-`sidebarKeepWorkInPlace`, off by default) and the user's own sections). On the
+`sidebarKeepWorkInPlace`, on by default) and the user's own sections). On the
 desktop sidebar the button and the "…" sit at the end of the titlebar strip
 above the list (`listControlsSlot`, a `no-drag` slot in `SidebarTopBar` the
 header portals into), so the search field has its row to itself. They belong
@@ -1122,10 +1122,10 @@ stays out of In work, Pinned and search until its folder is registered: by the
 user opening the session, or by `sync/session-admission.ts` after a move out of
 a registered project. Pins and work state cannot
 admit a destination, including in the tray. The raw global cache retains these
-sessions for cleanup and lineage. A work In work lists leaves its project
-or folder (`movedSessionIds`, `movedGroupKeys`) unless "Also show in work
-under projects" is on; search lists every zone session once, in its zone,
-either way. VS Code always keeps them in place. Chats are never in work and
+sessions for cleanup and lineage. By default, In work keeps each work in its
+project or folder too. Turning off "Also in projects" removes that copy
+(`movedSessionIds`, `movedGroupKeys`). VS Code always keeps it in place.
+Search lists each matching session once, regardless of this setting. Chats are never in work and
 offer no Track action. An empty zone is not rendered.
 
 The bulk bar's Mark done (shown while work tracking is on and the selection
@@ -1143,14 +1143,7 @@ and the failure toast quotes the server's answer, as bulk Archive does. Once
 the runtime changes, queued sessions are not sent and the batch reports
 nothing.
 
-Search in a zone keeps a root whose subsession matches, since the one-line
-rows open to it; with Detailed rows the root stays listed though its row
-cannot open (`matchZoneSessionsForSidebarQuery`). The zone counts only
-sessions that match themselves (`countSessionTreeQueryMatches`), carried on
-the item as `searchMatchCount`; a group subtracts the trees that moved out of
-it with the counter its search data used, so one exact id is one match, and a
-group or project whose only matches moved renders nothing. Track / Done
-captures the runtime key at the click (`setSessionWorkState`), so a server
+Track / Done captures the runtime key at the click (`setSessionWorkState`), so a server
 switch mid-request writes nothing to the new server.
 
 Everything a row or header reveals on hover (actions, chevrons, the label
@@ -1507,9 +1500,7 @@ sees it (`works/useClosePinnedWork.ts`), each open once, so a refused write is
 not retried and a later open is closed again; that also
 moved the pins from before this rule out of In work. Unpinned, a session stays
 done until the next message the user sends in it. So the order of Pinned and
-In work decides nothing. Search lists each of them once,
-in the zone (`zoneSessionIds` carries both zones' ids), and the rows follow the
-same render context. Rows in the Pinned zone show no pin mark, because the
+In work decides nothing. Rows in the Pinned zone show no pin mark, because the
 header already says they are pinned (`isPinnedZoneRowKey`); a pinned work
 anywhere else carries the mark.
 
@@ -1934,8 +1925,8 @@ rest it is as quiet as the button was.
   and VS Code's single-project flat mode 20. A run or a worktree spends one
   slot. Chats keeps its reveal of 3, and In work and the list by time list
   everything: In work is what is being worked on now, and the list by time is
-  the whole sidebar (maintainer, 2026-11-14). A search shows every match in
-  a zone. Show more and Show less share one row under the list, in the
+  the whole sidebar (maintainer, 2026-11-14). Search results have their own
+  paging. Show more and Show less share one row under the list, in the
   micro size so it reads as a control rather than a row: Show more while
   something is hidden, Show less once more than the first batch shows
   (maintainer, 2026-10-27). Reveal

@@ -95,7 +95,7 @@ const args = (sections: ProjectSection[]): SessionSidebarRowModelArgs => ({
 });
 
 describe('buildSessionSidebarRowModel', () => {
-  test('Sessions keeps space and machine worktree rows grouped, including machine pins', () => {
+  test('Sessions preserves space and pinned machine worktree groups with distinct tracking rules', () => {
     const space = group([node('space-root')], {
       id: 'space:one', isMain: false, directory: '/spaces/one',
       space: { id: 'one', name: 'one', state: 'complete', projectDirectory: '/repo', directory: '/spaces/one' },
@@ -115,7 +115,9 @@ describe('buildSessionSidebarRowModel', () => {
     expect(projectPinnedSessionRows(true, [], pins, () => { throw new Error('Unexpected machine projection'); })).toEqual(pins);
     const rows = buildSessionSidebarRowModel(input).rows;
     expect(rows.flatMap((row) => row.kind === 'group-header' ? [row.group.id] : []).sort()).toEqual(['remote', 'space:one']);
-    expect(rows.some((row) => row.kind === 'session' && row.ownsWork)).toBe(false);
+    const roots = rows.filter((row) => row.kind === 'session');
+    expect(roots.find((row) => row.node.session.id === 'machine-root')?.ownsWork).toBe(true);
+    expect(roots.find((row) => row.node.session.id === 'space-root')?.ownsWork).toBe(false);
   });
 
   test('Sessions retains a custom worktree pin when all its sessions belong to other pin lists', () => {
@@ -1250,7 +1252,7 @@ describe('buildSessionSidebarRowModel', () => {
       expect(detailedOf).toEqual(['draft:true', 'root:true', 'child:false', 'work:true', 'wt-1:false']);
     });
 
-    test('only the rows that are works of their own own their work', () => {
+    test('project and worktree roots own their work while child sessions and run lanes inherit it', () => {
       const work = worktree([node('wt-1', [node('wt-child')])]);
       const input = args([project([group([node('root', [node('child')]), node('lane-1'), node('lane-2')]), work])]);
       input.runIndex = buildMultiRunIndex(['lane-1', 'lane-2'].map((id) => ({
@@ -1271,7 +1273,7 @@ describe('buildSessionSidebarRowModel', () => {
         'mixed-compact:root:true', 'mixed-compact:child:false',
         'project:lane-1:false', 'project:lane-2:false',
         'project:root:true', 'project:child:false',
-        'project:wt-1:false', 'project:wt-child:false',
+        'project:wt-1:true', 'project:wt-child:false',
       ]);
     });
 

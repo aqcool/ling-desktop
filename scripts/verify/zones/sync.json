@@ -878,7 +878,7 @@
         {
           "id": "order",
           "kind": "path",
-          "title": "Pinned stands above In work and In work above the projects; a pinned session also keeps its project row",
+          "title": "Pinned and In work appear above Projects and both keep their project rows by default",
           "steps": [
             {"do": "session.create", "as": "a", "title": "Order pinned"},
             {"do": "session.create", "as": "b", "title": "Order work"},
@@ -896,7 +896,8 @@
             {"do": "above", "on": "sidebar.section", "text": "Projects", "exact": true, "to": {"on": "sidebar.activeRow", "session": "c"}},
             {"do": "see", "on": "sidebar.rowInProject", "session": "a"},
             {"do": "see", "on": "sidebar.row", "session": "a", "count": 2},
-            {"do": "see", "on": "sidebar.row", "session": "b", "count": 1},
+            {"do": "see", "on": "sidebar.rowInProject", "session": "b"},
+            {"do": "see", "on": "sidebar.row", "session": "b", "count": 2},
             {"do": "above", "on": "sidebar.section", "text": "Pinned", "exact": true, "to": {"on": "sidebar.rowInScope", "session": "a", "scope": "activity:pinned"}},
             {"do": "above", "on": "sidebar.rowInScope", "session": "a", "scope": "activity:pinned", "to": {"on": "sidebar.section", "text": "In work", "exact": true}},
             {"do": "above", "on": "sidebar.section", "text": "In work", "exact": true, "to": {"on": "sidebar.rowInScope", "session": "b", "scope": "activity:work"}},
@@ -980,7 +981,7 @@
         {
           "id": "turn",
           "kind": "path",
-          "title": "A turn from another client moves the session under In work, and it stays there marked unread after the turn ends",
+          "title": "A turn from another client keeps its project row until Also in projects is turned off",
           "steps": [
             {"do": "session.create", "as": "a", "title": "Turn background"},
             {"do": "session.create", "as": "b", "title": "Turn open"},
@@ -989,13 +990,17 @@
             {"do": "see", "on": "sidebar.rowInScope", "session": "a", "scope": "activity:work", "count": 0, "timeout": 1},
             {"do": "session.send", "session": "a", "prompt": "Write up the release notes for this week.", "model": "perf/stream-600cps", "wait": false},
             {"do": "see", "on": "sidebar.rowInScope", "session": "a", "scope": "activity:work"},
-            {"do": "see", "on": "sidebar.row", "session": "a", "count": 1},
+            {"do": "see", "on": "sidebar.rowInProject", "session": "a"},
             {"do": "see", "on": "sidebar.rowRunning", "session": "a"},
             {"do": "see", "on": "sidebar.rowUnread", "session": "a", "timeout": 60},
             {"do": "see", "on": "sidebar.rowTurnTime", "session": "a"},
             {"do": "see", "on": "sidebar.rowInScope", "session": "a", "scope": "activity:work"},
-            {"do": "see", "on": "sidebar.row", "session": "a", "count": 1},
-            {"do": "see", "on": "sidebar.rowTitle", "session": "a", "text": "Turn background", "exact": true}
+            {"do": "see", "on": "sidebar.row", "session": "a", "count": 2},
+            {"do": "see", "on": "sidebar.rowTitle", "session": "a", "text": "Turn background", "exact": true},
+            {"do": "settings", "values": {"sidebarKeepWorkInPlace": false}},
+            {"do": "reload"},
+            {"do": "see", "on": "sidebar.rowInScope", "session": "a", "scope": "activity:work"},
+            {"do": "see", "on": "sidebar.row", "session": "a", "count": 1}
           ]
         },
         {

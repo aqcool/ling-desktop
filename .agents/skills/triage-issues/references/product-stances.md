@@ -66,6 +66,7 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 - Chats have their own defaults (Settings → Sessions → Chats: model, thinking level, agent) for every new chat, including chats an agent tool starts and chats from a scheduled task set to use session defaults. An empty field uses New sessions. VS Code reads the shared Chats values and has no Chats section of its own yet (a separate todo, #7226).
 - No built-in Recent section. Users build their own sidebar sections, a Recent one included.
 - In work rows show the project as an icon; the header and Work Status name it. Users give projects distinct icons.
+- In work keeps sessions under their projects by default. Users can turn off "Also in projects" on the In work row.
 - Cmd+P shows no session status dot; a separate overview view is the plan. No manual unread mark.
 - The agent's todo list is not editable from the UI until OpenCode has an API for the current list.
 - VS Code sessions enter In work only by hand.

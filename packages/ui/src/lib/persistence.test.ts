@@ -639,6 +639,7 @@ describe('updateDesktopSettings', () => {
   test('applies authoritative shared sidebar preferences without replacing local-only sidebar state', async () => {
     getWindow();
     useSessionDisplayStore.setState({
+      keepWorkInPlace: true,
       projectDisplayMode: 'all',
       sidebarViewMode: 'projects',
       projectSortOrder: 'manual',
@@ -649,6 +650,7 @@ describe('updateDesktopSettings', () => {
     registerSettingsApi(async () => ({}), async () => ({
       settings: {
         sidebarProjectDisplayMode: 'single',
+        sidebarKeepWorkInPlace: false,
         sidebarViewMode: 'timeline',
         sidebarProjectSortOrder: 'recent',
         sidebarShowChatsSection: false,
@@ -663,6 +665,7 @@ describe('updateDesktopSettings', () => {
     await syncDesktopSettings();
 
     const state = useSessionDisplayStore.getState();
+    expect(state.keepWorkInPlace).toBe(false);
     expect({
       projectDisplayMode: state.projectDisplayMode,
       sidebarViewMode: state.sidebarViewMode,
@@ -695,10 +698,11 @@ describe('updateDesktopSettings', () => {
     expect(useSessionDisplayStore.getState().showOtherMachines).toBe(true);
   });
 
-  test('keeps hydrated sidebar preferences the server omits and writes nothing back', async () => {
+  test('defaults In work to both locations and keeps other omitted sidebar preferences without writing back', async () => {
     getWindow();
     const saves: Array<Partial<SettingsPayload>> = [];
     useSessionDisplayStore.setState({
+      keepWorkInPlace: false,
       projectDisplayMode: 'single',
       sidebarViewMode: 'timeline',
       projectSortOrder: 'a-z',
@@ -721,6 +725,7 @@ describe('updateDesktopSettings', () => {
 
     expect(saves).toEqual([]);
     const state = useSessionDisplayStore.getState();
+    expect(state.keepWorkInPlace).toBe(true);
     expect({
       projectDisplayMode: state.projectDisplayMode,
       sidebarViewMode: state.sidebarViewMode,
@@ -737,6 +742,7 @@ describe('updateDesktopSettings', () => {
   test('preserves local sidebar preferences when the authoritative load fails', async () => {
     getWindow();
     useSessionDisplayStore.setState({
+      keepWorkInPlace: false,
       projectDisplayMode: 'single',
       sidebarViewMode: 'timeline',
       projectSortOrder: 'z-a',
@@ -753,6 +759,7 @@ describe('updateDesktopSettings', () => {
     expect(useUIStore.getState().agentMemoryToolEnabled).toBe(true);
     useUIStore.getState().setAgentMemoryToolEnabled(false);
     const state = useSessionDisplayStore.getState();
+    expect(state.keepWorkInPlace).toBe(false);
     expect({
       projectDisplayMode: state.projectDisplayMode,
       sidebarViewMode: state.sidebarViewMode,

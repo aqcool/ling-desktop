@@ -10,6 +10,7 @@ const sessionDisplayField = <K extends keyof SessionDisplayState>(
   key: K,
 ): NonNullable<SettingsFieldSpec<SessionDisplayState[K]>['ui']> => ({
   read: () => useSessionDisplayStore.getState()[key],
+  initial: () => useSessionDisplayStore.getInitialState()[key],
   write: (value) => {
     // SAFETY: a single-key patch built from the key it is typed by.
     useSessionDisplayStore.setState({ [key]: value } as Pick<SessionDisplayState, K>);
@@ -22,7 +23,7 @@ export const createSidebarFields = (field: <T>(spec: SettingsFieldSpec<T>) => Se
   sidebarViewMode: field({ scope: 'profile', perSurface: true, parse: parseOneOf(['projects', 'timeline']), ui: sessionDisplayField('sidebarViewMode') }),
   sidebarListSessionGrouping: field({ scope: 'profile', perSurface: true, parse: parseOneOf(['project', 'time']), ui: sessionDisplayField('listSessionGrouping') }),
   sidebarGrouping: field({ scope: 'profile', perSurface: true, parse: parseOneOf(['project', 'time']), ui: sessionDisplayField('sidebarGrouping') }),
-  sidebarKeepWorkInPlace: field({ scope: 'profile', perSurface: true, parse: parseBoolean, ui: sessionDisplayField('keepWorkInPlace') }),
+  sidebarKeepWorkInPlace: field({ scope: 'profile', perSurface: true, defaultOnRead: true, parse: parseBoolean, ui: sessionDisplayField('keepWorkInPlace') }),
   sidebarKeepPinnedInPlace: field({ scope: 'profile', perSurface: true, parse: parseBoolean, ui: sessionDisplayField('keepPinnedInPlace') }),
   sidebarSplitByComputer: field({ scope: 'profile', perSurface: true, parse: parseBoolean, ui: sessionDisplayField('splitByComputer') }),
   sessionWorkIncludesPinned: field({ scope: 'profile', parse: parseBoolean, ui: sessionDisplayField('pinnedInWork') }),

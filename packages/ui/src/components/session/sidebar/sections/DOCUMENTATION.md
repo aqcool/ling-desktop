@@ -87,9 +87,9 @@ with its named pin lists. How the rows are drawn stays with the row model
   takes nothing from In work, nor does a group of projects. Hidden sections take nothing, and the
   order does not matter. The section's one choice is about projects: with "Also show
   under projects" off (`claims`), its works leave their projects; on, they stay
-  there too and leave them only during a search. Pinned and In work have the
-  same choice (`keepPinnedInPlace`, on by default; `keepWorkInPlace`, off by
-  default). With "Also in work" on Pinned they can share a work; In work never takes
+  there too. Pinned and In work have the
+  same choice (`keepPinnedInPlace` and `keepWorkInPlace`, both on by default).
+  With "Also in work" on Pinned they can share a work; In work never takes
   a pinned one out of its project, so their order decides nothing. Projects lists what no section took out and no group of
   projects took, wherever it stands in the order.
 - A group of projects (`grouping: 'project'`) takes whole projects, and only
@@ -99,9 +99,8 @@ with its named pin lists. How the rows are drawn stays with the row model
   later group. It draws them under its own caption with the project headers the
   Projects caption has. The works of its projects still show in the user's
   other sections.
-- A search lists each match once, in the first section that shows it: while a
-  query is applied a work leaves its project, the later sections and the list
-  by time.
+- A sidebar search replaces the sections with a flat list of matching sessions.
+  Each session appears once, regardless of how many sections list it.
 - A section of the user's own lists its works by time with no work lifted for
   its pin: it reads the lifecycle order built without pins
   (`getTimeOrderedSessions`), since the sidebar's own order puts pinned
@@ -317,12 +316,10 @@ values, its cross removes it.
 
 ### Why the text condition reads top-level titles and not subagent ones
 
-The search also lists a work for a matching subsession, as context around the
-match. A section is a standing list, and subagent titles ("apply
+A section is a standing list, and subagent titles ("apply
 relay-transport", "Explore the codebase") would file whole works under a topic
 one helper touched, so the condition reads the titles the rows show, the
-worktree's name and its branch. A section saved from a search can therefore
-list fewer works than the search showed.
+worktree's name and its branch.
 
 ### Why the manager panel is opaque and not glass
 
